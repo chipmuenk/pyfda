@@ -109,7 +109,7 @@ def fil_info(idx: int) -> str:
     return _fil[idx]['info']
 
 # =============================================================================
-def _print_dict(keys_tuple: tuple, top_dict_str = "_fil[0]") -> str:
+def _print_dict(keys_tuple: tuple, top_dict_str = "") -> str:
     """
     Print a string representation for a nested dictionary, defined by the list
     or tuple of strings `keys_tuple`. This is used to issue meaningful error messages.
@@ -119,7 +119,8 @@ def _print_dict(keys_tuple: tuple, top_dict_str = "_fil[0]") -> str:
     keys_tuple : tuple
         Tuple of keys to create representation of the nested dictionary.
     top_dict_str : str
-        The top-level dictionary as a string to use for printing.
+        The top-level dictionary as a string to use for printing, set to e.g.
+        "_fil[0]" for more verbose messages.
 
     Returns
     -------
@@ -256,7 +257,7 @@ def fb_get(*keys_tuple: tuple, verbose: bool = True) -> str | int | float | Iter
     except (KeyError, IndexError, TypeError):
         # create a meaningful error message with a string of the failed dict
         if verbose:
-            logger.error("Dict '%s' does not exist!", _print_dict(keys_tuple))
+            logger.error("Key '%s' does not exist!", _print_dict(keys_tuple))
         return None
 
     if ret is None and verbose:
