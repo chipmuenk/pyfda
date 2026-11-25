@@ -479,18 +479,23 @@ def sanitize_fil_keys(all_filters: bool = True, fil_list: list[dict] = None) -> 
     for i in range(len(fil_list)):
         # only copy the keys that are in the reference dict, remove unsupported keys.
         fil_clean[i] = {k: v for k, v in fil_list[i].items() if k in fil_ref}
+        # add missing keys from the reference dict by overwriting with verified values
+        # from fil_clean[i]:
+        fil_clean[i] = {**fil_ref, **fil_clean[i]}
         # collect unsupported and missing keys
         keys_unsupported += [k for k in fil_list[i] if k not in fil_ref]
         keys_missing += [k for k in fil_ref if k not in fil_list[i]]
 
+
     # convert lists of warnings to sets to remove multiple warnings from multiple filter dicts
     if keys_unsupported:
-        logger.error(
-            "\n\tThe following keys are ignored, they are not in the filter reference dict:"
+        logger.warning(
+            "\n\tThe following keys are ignored as they are not in the filter reference dict:"
             "\n\t%s", sorted(set(keys_unsupported)))
     if keys_missing:
         logger.warning(
-            "The following keys are missing:\n\t%s", sorted(set(keys_missing)))
+            "\n\tThe following keys are missing, they are copied from the reference dict:\n"
+            "\t%s", sorted(set(keys_missing)))
 
     return fil_clean
 
