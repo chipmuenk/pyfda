@@ -72,8 +72,8 @@ except ImportError:
 # Remove module names as keys and return a dict with items like
 #  {'V_MPL':'3.3.1', ...}
 MOD_VERSIONS = {}
-for _, mod in mod_pyfda.items():
-    MOD_VERSIONS.update(mod)
+for _, mod_vers in mod_pyfda.items():
+    MOD_VERSIONS.update(mod_vers)
 
 CRLF = os.linesep  # Windows: "\r\n", Mac OS: "\r", *nix: "\n"
 
@@ -367,14 +367,13 @@ def first_item(d: dict) -> str:
 
 
 # ------------------------------------------------------------------------------
-def pprint_log(d, N: int = 10, tab: str = "\t", debug: bool = False) -> str:
+def pprint_log(d, n_items: int = 10, tab: str = "\t") -> str:
     """
     Provide pretty printed logging messages for dicts or lists.
 
     Convert dict `d` to string, inserting a CR+Tab after each key:value pair.
 
-    If the value of dict key `d[k]` is a list or ndarray with more than `N` items,
-    truncate it to `N` items.
+    If the value of dict key `d[k]` is a list or ndarray, print max. `n_items` items.
 
     Parameters
     ----------
@@ -382,14 +381,11 @@ def pprint_log(d, N: int = 10, tab: str = "\t", debug: bool = False) -> str:
         A dict or an array-like object with one or two dimensions
         to be pretty-printed
 
-    N : int
+    n_items : int
         maximum number of items to be printed per dimension
 
     tab : str
         tabulator character / string, default: '\t'
-
-    debug : bool
-        add debug info to output string, default: False
 
     Returns
     -------
@@ -399,15 +395,15 @@ def pprint_log(d, N: int = 10, tab: str = "\t", debug: bool = False) -> str:
     cr = os.linesep
     s = tab
     first = True
-    if debug:
-        logger.info("Data: %s [%s], ndim=%d", type(d).__name__, type(d[0]).__name__, np.ndim(d))
+    logger.debug(
+        "Data: %s [%s], ndim=%d", type(d).__name__, type(d[0]).__name__, np.ndim(d))
     if isinstance(d, (dict, FrozenDict)):
         for k in d:
             if not first:
                 s += cr + tab
             if type(d[k]) in {list, np.ndarray}:
                 s += k + ' (L=' + str(len(d[k])) + '): '\
-                                + str(d[k][: min(N-1, len(d[k]))]) + ' ...'
+                                + str(d[k][: min(n_items - 1, len(d[k]))]) + ' ...'
             else:
                 s += k + ' : ' + str(d[k])
             first = False
@@ -423,8 +419,8 @@ def pprint_log(d, N: int = 10, tab: str = "\t", debug: bool = False) -> str:
         if np.ndim(d) == 0: # iterable with a single element
             s = str(d) + f' of type: {type(d).__name__}'
         elif np.ndim(d) == 1:
-            s = cr + tab + str(d[: min(N-1, len(d))])
-            if len(d) > N-1:
+            s = cr + tab + str(d[: min(n_items - 1, len(d))])
+            if len(d) > n_items - 1:
                 s += ' ...'
             s += (cr + tab + f'Type: {type(d).__name__} of {type(d[0]).__name__} '
                   f'with shape = ({len(d)},)')
@@ -433,26 +429,27 @@ def pprint_log(d, N: int = 10, tab: str = "\t", debug: bool = False) -> str:
             s += (f'Type: {type(d).__name__} of {type(d[0][0]).__name__}, '
                   f'shape = (r{rows} x c{cols})' + cr + tab)
             #  x.dtype.kind returns general information on numpy data (e.g. "iufc","SU")
-            for r in range(min(N, rows)):
+            for r in range(min(n_items, rows)):
                 if not first:
                     s += cr + tab
-                # logger.warning(f'rows={rows}; min(N-1, rows)={min(N, rows)}\n'
-                #                f'd={d[c][:min(N, rows)]}')
-                s += str(d[r][:min(N, cols)])
-                if cols > N-1:
+                # logger.warning(f'rows={rows}; min(n_items - 1, rows)={min(n_items, rows)}\n'
+                #                f'd={d[c][:min(n_items, rows)]}')
+                s += str(d[r][:min(n_items, cols)])
+                if cols > n_items - 1:
                     s += ' ...'
                 first = False
-            if rows > N-1:
+            if rows > n_items - 1:
                 s += cr + tab + ' ...'
         else:
-            logger.warning("pprint_log(): Object with ndim = %s cannot be processed.", np.ndim(d))
+            logger.warning(
+                "pprint_log(): Object with ndim = %s cannot be processed.", np.ndim(d))
             return ""
     else:  # scalar, string or None
         if d is None:
             s += ('Type: None')
         elif isinstance(d, str):
-            s += (f' Type: str, length = {len(d)}' +  cr + tab + d[: min(N-1, len(d))])
-            if len(d) > N-1:
+            s += (f' Type: str, length = {len(d)}' +  cr + tab + d[: min(n_items - 1, len(d))])
+            if len(d) > n_items - 1:
                 s += ' ...'
         elif np.isscalar(d):
             s = str(d) + f' of type: {type(d).__name__}'

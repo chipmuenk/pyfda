@@ -13,7 +13,7 @@ import logging
 
 from pyfda.libs.pyfda_qt_lib import qstyle_widget
 from pyfda.libs.compat import (
-    Qt, QtGui, QtCore, QFrame, QPushButton, QLabel, QtWidgets,
+    Qt, QtCore, QFrame, QPushButton, QLabel, QtWidgets,
     QSizePolicy, QIcon, QEvent, QHBoxLayout)
 
 logger = logging.getLogger(__name__)
@@ -271,108 +271,6 @@ class PushButtonRT(PushButton):
             pad=pad,
             **kwargs,
         )
-
-
-class RotatedButton(QPushButton):
-    """
-    ##### currently unused #####
-    Create a rotated QPushButton
-
-    Taken from
-
-    https://forum.qt.io/topic/9279/moved-how-to-rotate-qpushbutton-63/7
-
-    Parameters
-    ----------
-    text : str
-        The text to display on the button.
-    parent : QWidget
-        The parent widget of the button.
-    orientation : str, optional
-        The orientation of the button, default is "west".
-    """
-
-    def __init__(self, text: str, parent: QtWidgets.QWidget, orientation: str = "west") -> None:
-        super().__init__(text, parent)
-        self.orientation = orientation
-
-    def paintEvent(self, event: QEvent) -> None:
-        """
-        Handle the paint event to draw the rotated button.
-
-        Parameters
-        ----------
-        event : QEvent
-            The paint event to process.
-        """
-        painter = QtWidgets.QStylePainter(self)
-        painter.rotate(90)
-        painter.translate(0, -1 * self.width())
-        painter.drawControl(QtWidgets.QStyle.CE_PushButton, self.get_style_options())
-
-    def minimumSizeHint(self) -> QtCore.QSize:
-        """
-        Provide the minimum size hint for the rotated button.
-
-        Returns
-        -------
-        QtCore.QSize
-            The minimum size hint for the button.
-        """
-        size = super().minimumSizeHint()
-        size.transpose()
-        return size
-
-
-    def get_style_options(self) -> QtWidgets.QStyleOptionButton:
-        """
-        Retrieve the style options for the rotated button.
-
-        Returns
-        -------
-        QtWidgets.QStyleOptionButton
-            The style options for the button.
-        """
-        options = QtWidgets.QStyleOptionButton()
-        options.initFrom(self)
-        size = options.rect.size()
-        size.transpose()
-        options.rect.setSize(size)
-        # options.features = QtWidgets.QStyleOptionButton.None
-        if self.isFlat():
-            options.features |= QtWidgets.QStyleOptionButton.Flat
-        if self.menu():
-            options.features |= QtWidgets.QStyleOptionButton.HasMenu
-        if self.autoDefault() or self.isDefault():
-            options.features |= QtWidgets.QStyleOptionButton.AutoDefaultButton
-        if self.isDefault():
-            options.features |= QtWidgets.QStyleOptionButton.DefaultButton
-        if self.isDown() or (self.menu() and self.menu().isVisible()):
-            options.state |= QtWidgets.QStyle.State_Sunken
-        if self.isChecked():
-            options.state |= QtWidgets.QStyle.State_On
-        if not self.isFlat() and not self.isDown():
-            options.state |= QtWidgets.QStyle.State_Raised
-
-        options.text = self.text()
-        options.icon = self.icon()
-        options.iconSize = self.iconSize()
-        return options
-
- 
-    def sizeHint(self) -> QtCore.QSize:
-        """
-        Provide the size hint for the rotated button.
-
-        Returns
-        -------
-        QtCore.QSize
-            The recommended size for the button.
-        """
-        size = super().sizeHint()
-        size.transpose()
-        return size
- 
 
 # ==============================================================================
 

@@ -662,34 +662,34 @@ def read_csv_info_large(filename):
         nchans = first_line.count(delimiter) + 1  # number of columns
         # count rows in file
         f.seek(0)
-        N = sum(1 for row in f)  # f isfileobject (csv.reader)  # number of rows
+        n_rows = sum(1 for row in f)  # f isfileobject (csv.reader)  # number of rows
 
     del f
 
     logger.info(
         "Terminator = '%s', Delimiter = '%s', RowCount = %d, Header=%s",
-        lineterminator, delimiter, N, has_header)
+        lineterminator, delimiter, n_rows, has_header)
 
     if params['CSV']['orientation'] not in {'rows', 'cols', 'auto'}:
         logger.error("Unknown key '%s' for params['CSV']['orientation']",
                      params['CSV']['orientation'])
-    if params['CSV']['orientation'] == 'auto' and (N < nchans)\
+    if params['CSV']['orientation'] == 'auto' and (n_rows < nchans)\
         or params['CSV']['orientation'] == 'rows':  # swap rows and columns
-        N, nchans = nchans, N
+        n_rows, nchans = nchans, n_rows
         row_mode = True
         transpose = "T #"
     else:
         row_mode = False
         transpose = ""
 
-    if N < 2:
-        logger.error("No suitable CSV file, has only %d data entries.", N)
+    if n_rows < 2:
+        logger.error("No suitable CSV file, has only %d data entries.", n_rows)
         return -1
 
     # file is ok, copy local variables to function attributes
     read_csv_info_large.row_mode = row_mode
     read_csv_info_large.file_size = file_size
-    read_csv_info_large.n_data = N
+    read_csv_info_large.n_data = n_rows
     read_csv_info_large.nchans = nchans
     read_csv_info_large.info_str = f"{transpose} '{lineterminator}' # '{delimiter}'"
 
@@ -720,9 +720,9 @@ def read_wav_info(file) -> int:
             return -1
         header = f.read(44)  # read complete header
 
-        riff = header[:4]  # file pos. 0
-        wave = header[8:12]  # pos. 8
-        if riff != b"RIFF" or wave != b"WAVE":
+        lbl_riff = header[:4]  # file pos. 0
+        lbl_wave = header[8:12]  # pos. 8
+        if lbl_riff != b"RIFF" or lbl_wave != b"WAVE":
             logger.error("Not a wav file: 'RIFF' or 'WAVE' id missing in file header.")
             return -1
 
@@ -974,7 +974,7 @@ def file2array(file_name: str, file_type: str, fkey: str = "",
                 logger.error("%s,\n\tconversion to float and complex failed.", e)
                 return None
 
-    logger.info('Successfully imported data\n%s', pprint_log(data_arr, N=5))
+    logger.info('Successfully imported data\n%s', pprint_log(data_arr, n_items=5))
     return data_arr  # returns numpy array of type string or float/complex
 
 # ------------------------------------------------------------------------------
@@ -1452,7 +1452,7 @@ def export_coe_vhdl_package(f: TextIO) -> bool:
         logger.error("Fractional numbers are only supported for floats!")
         return True
 
-    WO = fb_get('fxq', 'q_o','wi') + fb_get('fxq', 'q_o', 'wf') + 1
+    w_o_int = fb_get('fxq', 'q_o', 'wi') + fb_get('fxq', 'q_o', 'wf') + 1
 
     if fb_get('fx_base') == 'dec' or not get_fx():
         pre = ""
@@ -1488,7 +1488,7 @@ def export_coe_vhdl_package(f: TextIO) -> bool:
         exp_str += "type coeff_type is array(0 to n_taps) of real;\n"
     else:
         exp_str += "type coeff_type is array(0 to n_taps) of integer "
-        exp_str += f"range {-1 << WO-1} to {(1 << WO-1) - 1};\n\n"
+        exp_str += f"range {-1 << w_o_int - 1} to {(1 << w_o_int - 1) - 1};\n\n"
     exp_str += "constant coeff : coeff_type := "
 
     coeff_str = "(\n"
@@ -1504,21 +1504,6 @@ def export_coe_vhdl_package(f: TextIO) -> bool:
 
 
 # ------------------------------------------------------------------------------
-def _export_coe_ti(f: TextIO) -> None:
-    """
-    Save FIR filter coefficients in TI coefficient format
-    Coefficient have to be specified by an identifier 'b0 ... b191' followed
-    by the coefficient in normalized fractional format, e.g.
-
-    b0 .053647
-    b1 -.27485
-    b2 .16497
-    ...
-
-    ** not implemented yet **
-    """
-
-
 def export_coe_cmsis_fir(f: TextIO, formatted: bool = False) -> bool:
     """
     The CMSIS FIR filter function requires the coefficients to be in time reversed

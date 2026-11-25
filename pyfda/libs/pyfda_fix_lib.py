@@ -675,7 +675,7 @@ class Fixed():
             logger.error("Unknown output format %s", out_frmt)
 
         # logger.warning(f"in_frmt = '{in_frmt}', out_frmt = '{out_frmt}'")
-        # logger.error(f"fixp in: y = {pprint_log(y, N=4)}")
+        # logger.error(f"fixp in: y = {pprint_log(y, n_items=4)}")
 
         if np.shape(y):
             # Input is an array:
@@ -754,7 +754,7 @@ class Fixed():
         if in_frmt == 'qfrac':
             y = y * (2. ** self.q_dict['wf'])
 
-        # logger.error(f"fixp (in:scaled): {pprint_log(y, N=4)}")
+        # logger.error(f"fixp (in:scaled): {pprint_log(y, n_items=4)}")
 
         if self.q_dict['quant'] == 'floor':
             yq = np.floor(y)  # largest integer i, such that i <= x (= binary truncation)
@@ -833,7 +833,7 @@ class Fixed():
         if out_frmt == 'qfrac':
             yq = yq / (2. ** self.q_dict['wf'])
 
-        # logger.error(f"fixp: (out:scaled) = {pprint_log(yq, N=4)}")
+        # logger.error(f"fixp: (out:scaled) = {pprint_log(yq, n_items=4)}")
 
         if SCALAR and isinstance(yq, np.ndarray):
             yq = yq.item()  # convert singleton array to scalar
