@@ -27,7 +27,7 @@ from pyfda.filter_tree_builder import FilterTreeBuilder as FTB
 from pyfda.input_widgets import (
     select_filter, amplitude_specs, freq_specs, freq_units, weight_specs, target_specs)
 from pyfda.libs.compat import (
-    Qt, QWidget, QLabel, QFrame, QPushButton, QComboBox, QLineEdit, pyqtSignal,
+    Qt, QWidget, QLabel, QFrame, QPushButton, QComboBox, QLineEdit, QIcon, pyqtSignal,
     QVBoxLayout, QHBoxLayout, QSizePolicy)
 
 import pyfda.libs.pyfda_dirs as dirs
@@ -177,11 +177,14 @@ class InputSpecs(QWidget):
                           self.cmb_filter_save_default)
         self.cmb_filter_save.insertSeparator(1)
         self.cmb_filter_save.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        widget_height = self.cmb_filter_save.height()
         self.lbl_info_1 = QLabel(to_html(">", frmt='b'))
         self.lbl_info_2 = QLabel(to_html(">", frmt='b'))
         self.led_info = QLineEdit(fb_get('info'))
         self.led_info.setToolTip(self.led_info_tool_tip)
-        # self.led_info.home(True)  # move cursor to beginning of line
+        self.but_undo = QPushButton(QIcon(':/action-undo.svg'), "", self)
+        self.but_undo.setFixedHeight(widget_height)
+        self.but_undo.setToolTip("<span>Undo: Restore current filter.</span>")        # self.led_info.home(True)  # move cursor to beginning of line
 
         self.but_design_filt = QPushButton("DESIGN FILTER", self)
         self.but_design_filt.setToolTip("Design filter with chosen specs")
@@ -248,6 +251,7 @@ class InputSpecs(QWidget):
         self.cmb_filter_load.currentIndexChanged.connect(self._load_filter)
         self.cmb_filter_save.currentIndexChanged.connect(self._save_filter)
         self.led_info.editingFinished.connect(self._save_info2dict)
+        self.but_undo.clicked.connect(lambda: fb.restore_fil())
         self.but_design_filt.clicked.connect(self.start_design_filt)
         self.but_quit.clicked.connect(self.quit_program)  # emit 'close_event'
         # ----------------------------------------------------------------------
@@ -262,11 +266,14 @@ class InputSpecs(QWidget):
         # ----------------------------------------------------------------------
         lay_h_buttons_load_save = QHBoxLayout()
         lay_h_buttons_load_save.addWidget(self.cmb_filter_load) # Load from mem or file
-        lay_h_buttons_load_save.addWidget(self.lbl_info_1)
+        # lay_h_buttons_load_save.addWidget(self.lbl_info_1)
         lay_h_buttons_load_save.addWidget(self.led_info)
-        lay_h_buttons_load_save.addWidget(self.lbl_info_2)
+        # lay_h_buttons_load_save.addWidget(self.lbl_info_2)
         lay_h_buttons_load_save.addWidget(self.cmb_filter_save)  # <Save Filter> combo
+        lay_h_buttons_load_save.addWidget(self.but_undo)  # <Undo> button
+
         lay_h_buttons_load_save.setContentsMargins(*params['wdg_margins_spc'])
+
         lay_v_buttons_load_save = QVBoxLayout()
         lay_v_buttons_load_save.addLayout(lay_h_buttons_load_save)
         self.frm_buttons_load_save = QFrame()
@@ -475,6 +482,20 @@ class InputSpecs(QWidget):
             self.cmb_filter_load.setItemData(
                 int(dest) + 1, f"Load <- Mem {dest}: {self.led_info.text()}", Qt.ToolTipRole)
         self.cmb_filter_save.setCurrentIndex(0)
+
+    # --------------------------------------------------------------------------
+    def _restore_filter(self) -> None:
+        """
+        Restore filter dict `fil[0]` from backup and update the info text
+        via `_load_info_text()` and the widgets via sig_tx: {'data_changed':'filter_loaded'}.
+        """
+        ret = fb.restore_fil()  # restore filter dict from backup
+        if ret == 0:
+            self._load_info_text()
+            self.emit({'data_changed': 'filter_loaded'})
+            self.color_design_button("ok")
+        else:
+            qstyle_widget(self.but_design_filt, "normal")
 
     # --------------------------------------------------------------------------
     def start_design_filt(self) -> None:
@@ -688,7 +709,6 @@ def save_filter(self, all_filters: bool, title: str = "Save Filter(s)") -> int:
 
     if not file_name:
         return 1  # operation cancelled or other error
-
 
     err = False
     # copy filter(s) to be saved and clean the keys
