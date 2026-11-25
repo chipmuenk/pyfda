@@ -388,16 +388,6 @@ class PlotHf(QWidget):
         """
         Construct / destruct second axes for an inset second plot
         """
-        # TODO:  try   ax1 = zoomed_inset_axes(ax, 6, loc=1) # zoom = 6
-        # TODO: choose size & position of inset, maybe dependent on filter type
-        #        or specs (i.e. where is passband etc.)
-
-# DEBUG
-#            print(self.ui.cmb_inset.currentIndex(), self.mplwidget.fig.axes) # list of axes in Figure
-#            for ax in self.mplwidget.fig.axes:
-#                print(ax)
-#                print("cmb_inset, inset_idx:",self.ui.cmb_inset.currentIndex(), self.ui.inset_idx)
-
         if self.ui.cmb_inset.currentIndex() > 0:
             if self.ui.inset_idx == 0:
                 # Inset was turned off before, create a new one
@@ -640,15 +630,13 @@ class PlotHf(QWidget):
                 a_lim = [0, (1.03 + a_max)**2.]
                 h_str += ' in W ' + r'$\rightarrow $'
 
-            # TODO: self.draw_inset() # this gives an infinite recursion
             self.draw_phase(self.ax)
-            #-----------------------------------------------------------
 
             #============= Set Limits and draw specs =========================
             if self.ui.but_specs.isChecked():
                 self.plot_spec_limits(self.ax)
 
-            #     self.ax_bounds = [self.ax.get_ybound()[0], self.ax.get_ybound()[1]]#, self.ax.get]
+            # self.ax_bounds = [self.ax.get_ybound()[0], self.ax.get_ybound()[1]]
             self.ax.set_xlim(f_lim)
             self.ax.set_ylim(a_lim)
             self.ax.set_xlabel(fb_get('plt_f_label'))

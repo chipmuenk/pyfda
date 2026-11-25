@@ -355,8 +355,8 @@ class PlotFFTWin(QDialog):
     # ------------------------------------------------------------------------------
     def _construct_layout_main(self):
         """
-        Construct the layout for the main widget which is a splitter, encompassing the matplotlib widget,
-        the control frame and the info frame.
+        Construct the layout for the main widget which is a splitter, encompassing
+        the matplotlib widget, the control frame and the info frame.
         """
         ### mplwidget ###
         #
@@ -828,14 +828,14 @@ if __name__ == '__main__':
     from pyfda.libs.compat import QApplication
     from pyfda.pyfda_rc import QSS
 
-    app = QApplication(sys.argv)
-    app.setStyleSheet(QSS.QSS_RC)
+    main_app = QApplication(sys.argv)
+    main_app.setStyleSheet(QSS.QSS_RC)
     dirs.clipboard = QApplication.clipboard()  # create clipboard instance
 
     mainw = PlotFFTWin(app='spec', cur_win_dict_name=('tran_freq_win',),
                          ignore_close_event=False)
 
-    app.setActiveWindow(mainw)
+    main_app.setActiveWindow(mainw)
     mainw.show()
 
-    sys.exit(app.exec_())
+    sys.exit(main_app.exec_())

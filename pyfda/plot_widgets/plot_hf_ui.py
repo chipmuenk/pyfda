@@ -161,4 +161,3 @@ if __name__ == '__main__':
     app.setActiveWindow(mainw)
     mainw.show()
     sys.exit(app.exec_())
-

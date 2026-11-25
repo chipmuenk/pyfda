@@ -202,7 +202,8 @@ class MplWidget(QWidget):
                 ctrl = modifiers & Qt.ControlModifier == Qt.ControlModifier
                 # shift = modifiers & Qt.ShiftModifier == Qt.ShiftModifier
 
-                # logger.warning(f"Key = {key_pressed}, meta = {meta}, ctrl = {ctrl}, shift = {shift}")
+                # logger.warning(
+                #   f"Key = {key_pressed}, meta = {meta}, ctrl = {ctrl}, shift = {shift}")
                 if key_pressed == 67 and ctrl:  # "ctrl-c"
                     self.mpl_toolbar.mpl2clip(key_event=True)
 
@@ -237,7 +238,7 @@ class MplWidget(QWidget):
         you need to call redraw()
         """
         if self.fig.axes:
-            self.mpl_toolbar.cycle_draw_grid(cycle=False, axes=self.fig.axes)
+            self.mpl_toolbar.cycle_draw_grid(cycle=False, axs=self.fig.axes)
             # self.fig.axes is a list of one or more axes, e.g. for subplots
             for ax in self.fig.axes:  # pylint: disable=not-an-iterable
                 if self.mpl_toolbar.a_zo_locked:
@@ -399,8 +400,9 @@ class MplToolbar(NavigationToolbar):
 
     sig_tx = pyqtSignal(object)  # general signal, containing a dict
 
-    # turn off coordinate display
-    def set_message(self, msg):
+    # turn off coordinate display in status bar by overriding with an empty method
+    # as it is not needed for the application
+    def set_message(self, s):
         pass
 
     def __init__(self, canv, mpl_widget, *args, **kwargs):
@@ -444,11 +446,6 @@ class MplToolbar(NavigationToolbar):
         # ---------------------------------------------
         # BACK:
         # ---------------------------------------------
-        # self.ba = QtWidgets.QAction(QIcon(':/action-undo.svg'), '&Undo', self)
-        # self.ba.setIcon(QIcon(':/action-undo.svg'))
-        # self.ba.setShortcut('Ctrl+Z')
-        # self.ba.triggered.connect(self.back)
-        # self.addAction(self.ba)
         self.a_ba = self.addAction(QIcon(':/action-undo.svg'), 'Back', self.back)
         self.a_ba.setToolTip('Back to previous zoom (CTRL+Z)')
         self.a_ba.setShortcut('Ctrl+Z')
@@ -583,8 +580,7 @@ class MplToolbar(NavigationToolbar):
         self.a_he.setToolTip('Open help page from https://pyfda.rtfd.org in browser')
         self.a_he.setDisabled(True)
         self.a_he.setShortcut(self.tr('F1'))
-        # ------- end of __init__() ---------------------------------
-        # ===========================================================
+
     # -------------------------------------------------------------------------
     def emit(self, dict_sig: dict, sig_name: str = "") -> None:
         """
@@ -611,13 +607,13 @@ class MplToolbar(NavigationToolbar):
             """
             allaxes = self.canvas.figure.get_axes()
             if len(allaxes) == 1:
-                axes = allaxes[0]
+                ax = allaxes[0]
             else:
                 titles = []
-                for axes in allaxes:
-                    title = axes.get_title()
-                    ylabel = axes.get_ylabel()
-                    label = axes.get_label()
+                for ax in allaxes:
+                    title = ax.get_title()
+                    ylabel = ax.get_ylabel()
+                    label = ax.get_label()
                     if title:
                         fmt = "%(title)s"
                         if ylabel:
@@ -631,15 +627,15 @@ class MplToolbar(NavigationToolbar):
                         fmt = "%(axes_repr)s"
                     titles.append(
                         fmt % {"title": title, "ylabel": ylabel, "label": label,
-                               "axes_repr": repr(axes)})
+                               "axes_repr": repr(ax)})
                 item, ok = QInputDialog.getItem(
                     self, 'Customize', 'Select axes:', titles, 0, False)
                 if ok:
-                    axes = allaxes[titles.index(str(item))]
+                    ax = allaxes[titles.index(str(item))]
                 else:
                     return
 
-            figureoptions.figure_edit(axes, self)
+            figureoptions.figure_edit(ax, self)
 
     # ---------------------------------------------------------------
     def home(self, *args) -> None:
@@ -681,7 +677,7 @@ class MplToolbar(NavigationToolbar):
         self.a_ho_prev_state = self.a_lk.isEnabled()  # lock zoom
 
     # ------------------------------------------------------------------------------
-    def cycle_draw_grid(self, cycle: bool = True, axes: axes.Axes = None) -> None:
+    def cycle_draw_grid(self, cycle: bool = True, axs: axes.Axes = None) -> None:
         """
         Cycle the grid of all axes through the states 'off', 'coarse' and 'fine'
         and redraw the figure.
@@ -691,7 +687,7 @@ class MplToolbar(NavigationToolbar):
         cycle : bool, optional
             Cycle the grid display and redraw the canvas in the end when True.
             When false, only restore the grid settings.
-        axes : matplotlib axes, optional
+        axs : matplotlib axes, optional
             When none is passed, use local `self.mpl_widget.fig.axes`
 
         Returns
@@ -702,10 +698,10 @@ class MplToolbar(NavigationToolbar):
         if cycle:
             self.a_gr_state = (self.a_gr_state + 1) % 3
 
-        if not axes:
-            axes = self.mpl_widget.fig.axes
+        if not axs:
+            axs = self.mpl_widget.fig.axes
 
-        for ax in self.mpl_widget.fig.axes:
+        for ax in axs:
             if hasattr(ax, "is_twin"):  # the axis is a twinx() system, suppress the gridlines
                 ax.grid(False)
             else:
@@ -916,6 +912,7 @@ class MplToolbar(NavigationToolbar):
             title = self.mpl_widget.fig.get_axes()[0].get_title()  # store title text
             if title == "":  # no figure title, try subplots with suptitle
                 try:
+                    # TODO: from matplotlib 3.9, use `self.mpl_widget.fig.get_suptitle().get_text()`
                     title = self.mpl_widget.fig._suptitle.get_text()
                 except AttributeError:
                     # no suptitle as well, keep the empty string
