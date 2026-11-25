@@ -396,7 +396,7 @@ def pprint_log(d, n_items: int = 10, tab: str = "\t") -> str:
     s = tab
     first = True
     logger.debug(
-        "Data: %s [%s], ndim=%d", type(d).__name__, type(d[0]).__name__, np.ndim(d))
+        "Data: %s, ndim=%d", type(d).__name__, np.ndim(d))
     if isinstance(d, (dict, FrozenDict)):
         for k in d:
             if not first:
