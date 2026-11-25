@@ -21,7 +21,7 @@ import numpy as np
 from pyfda.filter_storage import fil_ref
 import pyfda.filterbroker as fb
 from pyfda.filterbroker import(
-    fb_get, fb_set, sanitize_fil_keys, sanitize_fil_values, dict2fil, fil_info, fil_copy)
+    fb_get, fb_set, get_sanitized_fil_keys, sanitize_fil_values, dict2fil, fil_info, fil_copy)
 from pyfda.filter_factory import call_fil_method
 from pyfda.filter_tree_builder import FilterTreeBuilder as FTB
 from pyfda.input_widgets import (
@@ -668,7 +668,7 @@ def load_filter(self, all_filters: bool = False) -> bool:
         return False
 
     # check for missing or unsupported keys and issue warnings
-    fb_temp = sanitize_fil_keys(all_filters, fb_temp)
+    fb_temp = get_sanitized_fil_keys(all_filters, fb_temp)
     # sanitize some of the values of the loaded filter dict
     fb_temp = sanitize_fil_values(fb_temp)
     if not fb_temp: # values could not be sanitized, return with an error
@@ -711,22 +711,13 @@ def save_filter(self, all_filters: bool, title: str = "Save Filter(s)") -> int:
         return 1  # operation cancelled or other error
 
     err = False
-    # copy filter(s) to be saved and clean the keys
+    # copy filter(s) to be saved and sanitize the keys
     if all_filters:
-        fil_clean = sanitize_fil_keys()  # use list with all flobal filters
+        fil_clean = get_sanitized_fil_keys()  # use list with all global filters
     else:
-        fil_clean = sanitize_fil_keys(all_filters=False)  # list with first global filter
+        fil_clean = get_sanitized_fil_keys(all_filters=False)  # list with one (first) filter
 
-    if file_type == "npz":
-        try:
-            with io.open(file_name, 'wb') as f:  # open in binary mode
-                np.savez(f, **fil_clean)
-
-        except IOError as e:
-            err = True
-            logger.error('Failed saving "%s"!\n%s', file_name, e)
-
-    elif file_type == 'json':
+    if file_type == 'json':
         try:
             with io.open(file_name, 'w', encoding='utf-8') as f:  # open in text mode
                 # first, convert dict containing numpy arrays to a pure json string

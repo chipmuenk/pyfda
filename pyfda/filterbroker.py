@@ -447,7 +447,7 @@ def _handle_qfrmt_change(keys_tuple: tuple) -> None:
         _fil[0]['qfrmt_float_last'] = _fil[0]['qfrmt']
 
 # ---------------------------------------------------------
-def sanitize_fil_keys(all_filters: bool = True, fil_list: list[dict] = None) -> list[dict]:
+def get_sanitized_fil_keys(all_filters: bool = True, fil_list: list[dict] = None) -> list[dict]:
     """
     Test if the keys of the dicts in `fil_list` are identical to the reference dict `fil_ref`.
     If not, remove the unsupported keys, add missing key:val pairs from the reference dict and
