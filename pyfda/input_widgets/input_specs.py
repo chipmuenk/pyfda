@@ -595,36 +595,12 @@ def load_filter(self, all_filters: bool = False) -> bool:
     True for success, False for file cancel or error
     """
     file_name, file_type = select_file(
-        self, title="Load Filter", mode="rb", file_types = ("json", "npz"))
+        self, title="Load Filter", mode="rb", file_types = ("json",))
 
     if file_name is None:
         return False  # operation cancelled or some other error
 
-    if file_type == "npz":
-        try:
-            with io.open(file_name, 'rb') as f:  # open in binary mode for npz
-                fb_temp = {}
-                # array containing dict, dtype 'object':
-                arr = np.load(f, allow_pickle=True)
-                if not isinstance(arr, np.lib.npyio.NpzFile):
-                    logger.error("Tried to load file with 'npz' format, but file type is %s.",
-                                    type(arr).__name__)
-                    raise IOError("Not a valid npz file!")
-
-                # convert arrays to lists and extract scalar objects
-                for key in sorted(arr):
-                    if np.ndim(arr[key]) == 0:
-                        # scalar objects may be extracted with the item() method
-                        fb_temp.update({key: arr[key].item()})
-                    else:
-                        # array objects are converted to list first
-                        fb_temp.update({key: arr[key].tolist()})
-
-        except IOError as e:
-            logger.error("Failed opening %s!\n%s", file_name, e)
-            return False
-
-    elif file_type == 'json':
+    if file_type == 'json':
         try:
             with io.open(file_name, 'r', encoding='utf-8') as f:  # open in text mode (json files)
                 fb_temp = json.load(f)
@@ -702,10 +678,8 @@ def save_filter(self, all_filters: bool, title: str = "Save Filter(s)") -> int:
     int:
         0 for success, 1 for file cancel or error
     """
-
     file_name, file_type = select_file(
-        self, title=title, mode='w', file_types = ("json", "npz"))
-    # TODO: npz needs mode='wb'?
+        self, title=title, mode='w', file_types = ("json",))
 
     if not file_name:
         return 1  # operation cancelled or other error
