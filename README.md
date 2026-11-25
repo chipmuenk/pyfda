@@ -172,7 +172,7 @@ language.
 
 ### Import / Export
 
-- Filter designs in JSON, pickled and in numpy's NPZ-format
+- Filter designs in JSON and in numpy's NPZ-format
 - Coefficients and poles/zeros as comma-separated values (CSV), in CMSIS format in numpy's NPY- and NPZ-formats, in Excel (R), as a Matlab (R) workspace or in FPGA vendor specific formats like Xilinx (R) COE-format
 - Transient stimuli (y[n] tab) as wav and csv files
 

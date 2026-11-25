@@ -14,7 +14,6 @@ import io
 import json
 import logging
 import os
-import pickle
 import sys
 
 import numpy as np
@@ -563,8 +562,7 @@ class InputSpecs(QWidget):
 # ==============================================================================
 def load_filter(self, all_filters: bool = False) -> bool:
     """
-    Load filter from JSON, zipped binary numpy array or (c)pickled object to
-    filter dictionary
+    Load filter from JSON or zipped binary numpy array to filter dictionary
 
     Parameters
     ----------
@@ -576,33 +574,30 @@ def load_filter(self, all_filters: bool = False) -> bool:
     True for success, False for file cancel or error
     """
     file_name, file_type = select_file(
-        self, title="Load Filter", mode="rb", file_types = ("json", "npz", "pkl"))
+        self, title="Load Filter", mode="rb", file_types = ("json", "npz"))
 
     if file_name is None:
         return False  # operation cancelled or some other error
 
-    if file_type in {"npz", "pkl"}:
+    if file_type == "npz":
         try:
-            with io.open(file_name, 'rb') as f:  # open in binary mode for npy and pkl
-                if file_type == 'npz':
-                    fb_temp = {}
-                    # array containing dict, dtype 'object':
-                    arr = np.load(f, allow_pickle=True)
-                    if not isinstance(arr, np.lib.npyio.NpzFile):
-                        logger.error("Tried to load file with 'npz' format, but file type is %s.",
-                                       type(arr).__name__)
-                        raise IOError("Not a valid npz file!")
+            with io.open(file_name, 'rb') as f:  # open in binary mode for npz
+                fb_temp = {}
+                # array containing dict, dtype 'object':
+                arr = np.load(f, allow_pickle=True)
+                if not isinstance(arr, np.lib.npyio.NpzFile):
+                    logger.error("Tried to load file with 'npz' format, but file type is %s.",
+                                    type(arr).__name__)
+                    raise IOError("Not a valid npz file!")
 
-                    # convert arrays to lists and extract scalar objects
-                    for key in sorted(arr):
-                        if np.ndim(arr[key]) == 0:
-                            # scalar objects may be extracted with the item() method
-                            fb_temp.update({key: arr[key].item()})
-                        else:
-                            # array objects are converted to list first
-                            fb_temp.update({key: arr[key].tolist()})
-                else:  # file_type == 'pkl':
-                    fb_temp = pickle.load(f)
+                # convert arrays to lists and extract scalar objects
+                for key in sorted(arr):
+                    if np.ndim(arr[key]) == 0:
+                        # scalar objects may be extracted with the item() method
+                        fb_temp.update({key: arr[key].item()})
+                    else:
+                        # array objects are converted to list first
+                        fb_temp.update({key: arr[key].tolist()})
 
         except IOError as e:
             logger.error("Failed opening %s!\n%s", file_name, e)
@@ -670,8 +665,7 @@ def load_filter(self, all_filters: bool = False) -> bool:
 # ------------------------------------------------------------------------------
 def save_filter(self, all_filters: bool, title: str = "Save Filter(s)") -> int:
     """
-    Save current filter as JSON formatted textfile, zipped binary numpy array
-    or pickled object
+    Save current filter as JSON formatted textfile or zipped binary numpy array
 
     Parameters
     ----------
@@ -689,7 +683,8 @@ def save_filter(self, all_filters: bool, title: str = "Save Filter(s)") -> int:
     """
 
     file_name, file_type = select_file(
-        self, title=title, mode='w', file_types = ("json", "npz", "pkl"))
+        self, title=title, mode='w', file_types = ("json", "npz"))
+    # TODO: npz needs mode='wb'?
 
     if not file_name:
         return 1  # operation cancelled or other error
@@ -702,13 +697,10 @@ def save_filter(self, all_filters: bool, title: str = "Save Filter(s)") -> int:
     else:
         fil_clean = sanitize_fil_keys(all_filters=False)  # list with first global filter
 
-    if file_type in {"npz", "pkl"}:
+    if file_type == "npz":
         try:
             with io.open(file_name, 'wb') as f:  # open in binary mode
-                if file_type == 'npz':
-                    np.savez(f, **fil_clean)
-                else:  # file_type == 'pkl':
-                    pickle.dump(fil_clean, f)  # save in default pickle version
+                np.savez(f, **fil_clean)
 
         except IOError as e:
             err = True

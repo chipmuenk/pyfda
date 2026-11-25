@@ -30,7 +30,7 @@
 		<li>3D-Plots (|H(f)|, mesh, surface, contour) with optional pole / zero display</li>
 		<li>Filter design files not only contain the actual algorithm but also dictionaries specifying which parameters and standard widgets have to be displayed in the GUI.</li>
 		<li>Special widgets needed by design methods (e.g. for choosing the window type in Firwin) are included in the filter design file, not in the main program</li>
-		<li>Save and load filter designs in pickled and in numpy's NPZ-format</li>
+		<li>Save and load filter designs in JSON- and numpy's NPZ-format</li>
 		<li>Export and import coefficients and poles/zeros as comma-separated values (CSV), in numpy's NPY- and NPZ-formats, in Excel (R) or in Matlab (R) workspace format</li>
 		<li>Export coefficients in FPGA vendor specific formats like Xilinx (R) COE-format</li>
     </ul>

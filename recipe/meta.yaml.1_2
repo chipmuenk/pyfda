@@ -78,7 +78,7 @@ about:
     \ response and step response (lin / log)\n    * 3D-Plots (|H(f)|, mesh, surface, contour) with optional pole / zero display\n* **Modular architecture**, facilitating the implementation of new filter\
     \ design and analysis methods\n    * Filter design files not only contain the actual algorithm but also dictionaries specifying which parameters and standard widgets have to be displayed in the GUI.\
     \ \n    * Special widgets needed by design methods (e.g. for choosing the window type in Firwin) are included in the filter design file, not in the main program\n* **Saving and loading**\n    * Save\
-    \ and load filter designs in pickled and in numpy's NPZ-format\n    * Export and import coefficients and poles/zeros as comma-separated values (CSV), in numpy's NPY- and NPZ-formats, in Excel (R) or\
+    \ and load filter designs in numpy's NPZ-format\n    * Export and import coefficients and poles/zeros as comma-separated values (CSV), in numpy's NPY- and NPZ-formats, in Excel (R) or\
     \ in Matlab (R) workspace format\n    * Export coefficients in FPGA vendor specific formats like Xilinx (R) COE-format\n\n"
   doc_url: ''
   dev_url: ''

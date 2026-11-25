@@ -56,7 +56,6 @@ file_filters_dict = {
     'mat': 'Matlab-Workspace',
     'npy': 'Binary Numpy Array',
     'npz': 'Zipped Binary Numpy Array',
-    'pkl': 'Pickled data',
     'sos': 'Scipy / Matlab SOS coefficients',
     'txt': 'Microsemi FIR coefficients',
     'vhd': 'VHDL package or architecture',
