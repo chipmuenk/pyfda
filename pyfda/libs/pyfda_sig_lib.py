@@ -935,68 +935,68 @@ def quadfilt_group_delayz(b, w, fs=2*np.pi):
     return w, 2 * pi / fs * ratio
 
 
-def zpk_group_delay(z, p, k, w, plot=None, fs=2*np.pi):
-    """
-    Compute group delay of digital filter in zpk format.
+# def zpk_group_delay(z, p, k, w, plot=None, fs=2*np.pi):
+#     """
+#     Compute group delay of digital filter in zpk format.
 
-    Parameters
-    ----------
-    z : array_like
-        Zeroes of a linear filter
-    p : array_like
-        Poles of a linear filter
-    k : scalar
-        Gain of a linear filter
-    w : array_like
-        Frequencies in the same units as `fs`.
-    plot : callable, optional
-        A callable that takes two arguments. If given, the return parameters
-        `w` and `gd` are passed to plot.
-    fs : float, optional
-        The sampling frequency of the digital system.
+#     Parameters
+#     ----------
+#     z : array_like
+#         Zeroes of a linear filter
+#     p : array_like
+#         Poles of a linear filter
+#     k : scalar
+#         Gain of a linear filter
+#     w : array_like
+#         Frequencies in the same units as `fs`.
+#     plot : callable, optional
+#         A callable that takes two arguments. If given, the return parameters
+#         `w` and `gd` are passed to plot.
+#     fs : float, optional
+#         The sampling frequency of the digital system.
 
-    Returns
-    -------
-    w : ndarray
-        The frequencies at which `gd` was computed.
-    gd : ndarray
-        The group delay in seconds.
-    """
-    gd = 0
-    for z_i in z:
-        gd += zorp_group_delayz(z_i, w)[1]
-    for p_i in p:
-        gd -= zorp_group_delayz(p_i, w)[1]
-    if plot is not None:
-        plot(w, gd)
-    return w, gd
+#     Returns
+#     -------
+#     w : ndarray
+#         The frequencies at which `gd` was computed.
+#     gd : ndarray
+#         The group delay in seconds.
+#     """
+#     gd = 0
+#     for z_i in z:
+#         gd += zorp_group_delayz(z_i, w)[1]
+#     for p_i in p:
+#         gd -= zorp_group_delayz(p_i, w)[1]
+#     if plot is not None:
+#         plot(w, gd)
+#     return w, gd
 
 
-def zorp_group_delayz(zorp, w, fs=1):
-    """
-    Compute group delay of digital filter with a single zero/pole.
+# def zorp_group_delayz(zorp, w, fs=1):
+#     """
+#     Compute group delay of digital filter with a single zero/pole.
 
-    Parameters
-    ----------
-    zorp : complex
-        Zero or pole of a 1st-order linear filter
-    w : array_like
-        Frequencies in the same units as `fs`.
-    fs : float, optional
-        The sampling frequency of the digital system.
+#     Parameters
+#     ----------
+#     zorp : complex
+#         Zero or pole of a 1st-order linear filter
+#     w : array_like
+#         Frequencies in the same units as `fs`.
+#     fs : float, optional
+#         The sampling frequency of the digital system.
 
-    Returns
-    -------
-    w : ndarray
-        The frequencies at which `gd` was computed.
-    gd : ndarray
-        The group delay in seconds.
-    """
-    W = 2 * pi * w / fs
-    r, phi = np.abs(zorp), np.angle(zorp)
-    r2 = r**2
-    cos = np.cos(W - phi)
-    return w, 2 * pi * (r2 - r*cos) / (r2 + 1 - 2*r*cos)
+#     Returns
+#     -------
+#     w : ndarray
+#         The frequencies at which `gd` was computed.
+#     gd : ndarray
+#         The group delay in seconds.
+#     """
+#     W = 2 * pi * w / fs
+#     r, phi = np.abs(zorp), np.angle(zorp)
+#     r2 = r**2
+#     cos = np.cos(W - phi)
+#     return w, 2 * pi * (r2 - r*cos) / (r2 + 1 - 2*r*cos)
 
 # ------------------------------------------------------------------------------
 def calc_ssb_spectrum(a_dsb: np.ndarray, mag: bool=False) -> np.ndarray:
