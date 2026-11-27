@@ -117,7 +117,7 @@ def np_shape(data):
 
 
 # -----------------------------------------------------------------------------
-def iter2ndarray(iter: np.ndarray | list | tuple, dtype=complex) -> np.ndarray | None:
+def iter2ndarray(itr: np.ndarray | list | tuple, dtype=complex) -> np.ndarray | None:
     """
     Convert an iterable (tuple, list, dict) to a numpy ndarray, egalizing different lengths
     of sub-iterables by adding zeros (only works for an iterables of iterables one level deep).
@@ -126,7 +126,7 @@ def iter2ndarray(iter: np.ndarray | list | tuple, dtype=complex) -> np.ndarray |
 
     Arguments
     ---------
-    iter: tuple | list | np.ndarray
+    itr: tuple | list | np.ndarray
         An iterable, usually of other subiterables
 
 
@@ -135,14 +135,14 @@ def iter2ndarray(iter: np.ndarray | list | tuple, dtype=complex) -> np.ndarray |
     ndarray | None
         iterable, converted to a 2D numpy ndarray or None when conversion failed
     """
-    if isinstance(iter, np.ndarray):
+    if isinstance(itr, np.ndarray):
         # no need to convert argument
-        return iter
+        return itr
 
-    if isinstance(iter, (tuple, list)):
+    if isinstance(itr, (tuple, list)):
         arrs = []  # empty list for sub-arrays
         max_l = 0  # maximum length of sub-arrays
-        for i, arr in enumerate(iter):
+        for i, arr in enumerate(itr):
             if np.isscalar(arr):
                 arrs.append(np.array([arr]))  # convert arr to list of length 1 and append
             else:
@@ -150,13 +150,13 @@ def iter2ndarray(iter: np.ndarray | list | tuple, dtype=complex) -> np.ndarray |
             max_l = max(max_l, len(arrs[i]))
 
         # equalize lengths of sub-arrays `arrs[i]` by filling up with zeros and convert to arrays
-        for i in range(len(iter)):
+        for i in range(len(itr)):
             arrs[i] = np.asarray(np.append(arrs[i], np.zeros(max_l - len(arrs[i]))))
 
         # remove nan's and convert list of arrays to two-dimensional array
         return np.nan_to_num(np.array(arrs, dtype=dtype))
 
-    logger.error("Unsupported type '{type(iter)}' of %s for conversion to ndarray.", iter)
+    logger.error("Unsupported type '{type(itr)}' of %s for conversion to ndarray.", itr)
     return None
 
 
