@@ -444,8 +444,8 @@ def group_delay(b: np.ndarray, a: np.ndarray = 1, nfft: int = 512, whole: bool =
 
     .. code-block:: python
 
-        w, H = sig.freqz(b, a, worN=nfft, whole=whole)
-        tau_g = -np.diff(np.unwrap(np.angle(H)))/np.diff(w)
+        w, h_w = sig.freqz(b, a, worN=nfft, whole=whole)
+        tau_g = -np.diff(np.unwrap(np.angle(h_w)))/np.diff(w)
 
     The derivative can create numerical problems for e.g. phase jumps at zeros of
     frequency response or when the complex frequency response becomes very small e.g.
@@ -720,11 +720,11 @@ def group_delay(b: np.ndarray, a: np.ndarray = 1, nfft: int = 512, whole: bool =
 
     # ---------------------
     if alg == 'diff':
-        w, H = sig.freqz(b, a, worN=nfft, whole=whole)
+        w, h_w = sig.freqz(b, a, worN=nfft, whole=whole)
         # np.spacing(1) is equivalent to matlab "eps"
-        singular = np.absolute(H) < n_eps * 10 * np.spacing(1)
-        H[singular] = 0
-        tau_g = -np.diff(np.unwrap(np.angle(H)))/np.diff(w)
+        singular = np.absolute(h_w) < n_eps * 10 * np.spacing(1)
+        h_w[singular] = 0
+        tau_g = -np.diff(np.unwrap(np.angle(h_w)))/np.diff(w)
         # differentiation returns one element less than its input
         w = w[:-1]
 
@@ -922,9 +922,9 @@ def quadfilt_group_delayz(b, w, fs=2*np.pi):
     gd : ndarray
         The group delay in seconds.
     """
-    W = 2 * pi * w / fs
-    c1 = np.cos(W)
-    c2 = np.cos(2*W)
+    w_norm = 2 * pi * w / fs
+    c1 = np.cos(w_norm)
+    c2 = np.cos(2*w_norm)
     u0, u1, u2 = b**2  # b[0]**2, b[1]**2, b[2]**2
     v0, v1, v2 = b * np.roll(b, -1)  # b[0]*b[1], b[1]*b[2], b[2]*b[0]
     num = (u1+2*u2) + (v0+3*v1)*c1 + 2*v2*c2
@@ -999,10 +999,10 @@ def zorp_group_delayz(zorp, w, fs=1):
     return w, 2 * pi * (r2 - r*cos) / (r2 + 1 - 2*r*cos)
 
 # ------------------------------------------------------------------------------
-def calc_ssb_spectrum(A: np.ndarray, mag: bool=False) -> np.ndarray:
+def calc_ssb_spectrum(a_dsb: np.ndarray, mag: bool=False) -> np.ndarray:
     """
     Calculate the single-sideband spectrum from a double-sideband
-    spectrum by doubling the spectrum below f_S/2 (leaving the DC-value
+    spectrum `a_dsb` by doubling the spectrum below f_S/2 (leaving the DC-value
     untouched). This approach is wrong when the spectrum is not symmetric.
 
     The alternative approach of  adding the mirrored conjugate complex of the
@@ -1012,20 +1012,24 @@ def calc_ssb_spectrum(A: np.ndarray, mag: bool=False) -> np.ndarray:
     Hence, the magnitudes of both halves are summed (for `mag=True`), yielding
     the magnitude spectrum.
 
-    When `len_a` = len(A) is even, A[len_a//2] represents half the sampling frequency
+    When `len_a` = len(a_dsb) is even, a_dsb[len_a//2] represents half the sampling frequency
     and is discarded (Q: also for the power calculation?).
 
     Parameters
     ----------
-    A : array-like
+    a_dsb : array-like
         double-sided spectrum, usually complex. The sequence is as follows:
 
-            [ A[0], A[1] ... A[4], A[5], A[-4] ...  A[-1] ] for len(A) = 10
-            [ A[0], A[1] ... A[4], A[-4] ...  A[-1] ] for len(A) = 9
-            ->
-            [A[0], A[1] + A[-1] ... A[4] + A[-4], A[5]] for len(A) = 10
-            [A[0], A[1] + A[-1] ... A[4] + A[-4]] for len(A) = 9
-            both cases
+        len(a_dsb) = 10:
+            [ a_dsb[0], a_dsb[1] ... a_dsb[4], a_dsb[5], a_dsb[-4] ...  a_dsb[-1] ]
+        len(a_dsb) = 9:
+            [ a_dsb[0], a_dsb[1] ... a_dsb[4], a_dsb[-4] ...  a_dsb[-1] ]
+    ->
+        len(a_dsb) = 10:
+            [a_dsb[0], a_dsb[1] + a_dsb[-1], ... a_dsb[4] + a_dsb[-4], a_dsb[5]]
+        len(a_dsb) = 9:
+            [a_dsb[0], a_dsb[1] + a_dsb[-1], ... a_dsb[4] + a_dsb[-4]]
+
 
     mag : bool
         calculate the magnitude spectrum when True (default: False) by adding the
@@ -1037,13 +1041,15 @@ def calc_ssb_spectrum(A: np.ndarray, mag: bool=False) -> np.ndarray:
         single-sided spectrum with half the number of input values
 
     """
-    len_a = len(A)
+    len_a = len(a_dsb)
 
     if mag:
-        a_ssb = np.insert(np.abs(A[1:len_a//2]) + np.abs(A[-1:(len_a+1)//2:-1]), 0, A[0])
+        a_ssb = np.insert(np.abs(a_dsb[1:len_a//2]) + np.abs(a_dsb[-1:(len_a+1)//2:-1]),
+                          0, a_dsb[0])
     else:
-        a_ssb = np.insert(A[1:len_a//2] * 2, 0, A[0])
-        # a_ssb = np.insert(A[1:len_a//2] + A[-1:-(len_a//2):-1].conj(),0, A[0]) # doesn't work
+        a_ssb = np.insert(a_dsb[1:len_a//2] * 2, 0, a_dsb[0])
+        # This doesn't work:
+        # a_ssb = np.insert(a_dsb[1:len_a//2] + a_dsb[-1:-(len_a//2):-1].conj(),0, a_dsb[0])
 
     return a_ssb
 
