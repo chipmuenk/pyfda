@@ -662,7 +662,7 @@ def load_filter(self, all_filters: bool = False) -> bool:
 # ------------------------------------------------------------------------------
 def save_filter(self, all_filters: bool, title: str = "Save Filter(s)") -> int:
     """
-    Save current filter as JSON formatted textfile or zipped binary numpy array
+    Save current filter / all filters as JSON formatted textfile
 
     Parameters
     ----------

@@ -47,6 +47,7 @@ from pyfda.libs.compat import pyqtSignal, QObject
 
 from pyfda.libs.pyfda_num_lib import iter2ndarray
 from pyfda.libs.pyfda_qt_lib import emit
+# from pyfda.libs.pyfda_text_lib import pprint_log
 
 from pyfda.filter_storage import fil_ref
 
@@ -471,7 +472,7 @@ def get_sanitized_fil_keys(all_filters: bool = True, fil_list: list[dict] = None
         if all_filters:
             fil_list = _fil  # list of all filters
         else:
-            fil_list = _fil[:1]  # list with only the first filtert))
+            fil_list = _fil[:1]  # list with only the first filter
 
     keys_unsupported = []  # list for unsupported keys
     keys_missing = []  # list for missing keys
@@ -550,7 +551,7 @@ def sanitize_fil_values(fil_list: list[dict]) -> list[dict] | None:
     # ---------------------------------------------------------------
     def _sanitize_fil_values_i(fil_dict: dict) -> dict:
         """
-        Sanitize values in a single filter dict
+        Helper function to sanitize values in a single filter dict
         """
         for k in fil_dict:
             # Bytes need to be decoded for py3 to be used as keys later on
