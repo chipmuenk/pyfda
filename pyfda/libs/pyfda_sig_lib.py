@@ -148,8 +148,8 @@ def normalize_zpk_gain(zpk: np.ndarray, h_max_target: float = 1.0) -> np.ndarray
         Normalized zpk array
     """
     b, a = sig.zpk2tf(zpk[0], zpk[1], zpk[2][0])
-    [w, H] = sig.freqz(b, a, whole=True)
-    h_max = max(abs(H))
+    [_, h_w] = sig.freqz(b, a, whole=True)
+    h_max = max(abs(h_w))
     if not np.isfinite(h_max) or h_max > 1e4 or h_max < 1e-4:
         h_max = 1.
     zpk[2][0] = h_max_target * zpk[2][0] / h_max  # normalize to `h_max_target`
