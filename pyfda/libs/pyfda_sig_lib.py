@@ -83,7 +83,7 @@ def impz_len(system: list[np.ndarray], zpk: bool = False, level: float = -40) ->
         if zpk:
             p = system[1]
         else:
-            r, p, k = sig.residuez(system[0], system[1], tol=0.001, rtype='avg')
+            _, p, _ = sig.residuez(system[0], system[1], tol=0.001, rtype='avg')
         if max(abs(p)) >= 1:
             logger.warning(
                 "Unstable system with one or more poles outside the unit circle!")
