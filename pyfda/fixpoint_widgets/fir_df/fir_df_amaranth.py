@@ -44,7 +44,7 @@ class FIRDFAmaranth():
         Dictionary with coefficients and quantizer settings with a.o.
         the following key : value pairs:
 
-        - 'QCB', value: array of coefficients as floats, scaled as `WI:WF`
+        - 'q_c_b', value: array of coefficients as floats, scaled as `WI:WF`
 
         - 'q_acc', value: dict with quantizer settings for the accumulator
 
@@ -60,7 +60,7 @@ class FIRDFAmaranth():
                  'tooltip': 'Generate Verilog code for the filter'}
         }
         self.p = p  # parameter dictionary with coefficients etc.
-        self.q_b = fx.Fixed(self.p['QCB'])  # transversal coeffs
+        self.q_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs
         # self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
         # self.quant_acc = fx.Fixed(self.p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(self.p['q_o'])  # output
@@ -236,14 +236,14 @@ if __name__ == '__main__':
 
     fb_set('qfrmt', 'qint')  # set fixpoint mode
 
-    p = {'QCB': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
+    p = {'q_c_b': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
          'q_acc': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
          'q_i': {'wi': 2, 'wf': 3, 'ovfl': 'sat', 'quant': 'round'},
          'q_o': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'}
          }
 
-    q_b = fx.Fixed(p['QCB'])  # quantizer for transversal coeffs
+    q_b = fx.Fixed(p['q_c_b'])  # quantizer for transversal coeffs
     b_q = fx.quant_coeffs([1, 2, 3, 2, 1], q_b, out_frmt="qint")
     q_i = fx.Fixed(p['q_i'])
     q_o = fx.Fixed(p['q_o'])

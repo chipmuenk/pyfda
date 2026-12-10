@@ -1373,7 +1373,7 @@ def export_coe_xilinx(f: TextIO) -> bool:
 
     Returns error status (False if the file was saved successfully)
     """
-    qc = fx.Fixed(fb_get('fxq', 'QCB'))  # instantiate fixpoint object
+    qc = fx.Fixed(fb_get('fxq', 'q_c_b'))  # instantiate fixpoint object
 
     if qc.q_dict['wf'] != 0  and fb_get('qfrmt') != 'qint':
         logger.error("Fractional formats are not supported!")
@@ -1418,7 +1418,7 @@ def export_coe_microsemi(f: TextIO) -> bool:
     For (anti)symmetric filter only one half of the coefficients must be
     specified?
     """
-    qc = fx.Fixed(fb_get('fxq', 'QCB'))  # instantiate fixpoint object
+    qc = fx.Fixed(fb_get('fxq', 'q_c_b'))  # instantiate fixpoint object
 
     if qc.q_dict['wf'] != 0  and fb_get('qfrmt') != 'qint':
         logger.error("Fractional formats are not supported!")
@@ -1447,7 +1447,7 @@ def export_coe_vhdl_package(f: TextIO) -> bool:
     Save FIR filter coefficients as a VHDL package '\*.vhd', specifying
     the number base and the quantized coefficients (decimal or hex integer).
     """
-    qc = fx.Fixed(fb_get('fxq', 'QCB'))  # instantiate fixpoint object
+    qc = fx.Fixed(fb_get('fxq', 'q_c_b'))  # instantiate fixpoint object
     if fb_get('qfrmt') == 'qfrac' and qc.q_dict['wf'] != 0:
         logger.error("Fractional numbers are only supported for floats!")
         return True
@@ -1538,7 +1538,7 @@ def export_coe_cmsis_sos(f: TextIO, file_type: str, formatted: bool = False) -> 
     https://github.com/docPhil99/DSP/blob/master/MatlabSOS2CMSIS.m
 
     # TODO: check `scipy.signal.zpk2sos` for details concerning sos pairing
-    # TODO: qc = fx.Fixed(fb_get('fxq', 'QCB'))
+    # TODO: qc = fx.Fixed(fb_get('fxq', 'q_c_b'))
     """
 
     sos_coeffs = fb_get('sos')  # copy coeffs in scipy SOS format

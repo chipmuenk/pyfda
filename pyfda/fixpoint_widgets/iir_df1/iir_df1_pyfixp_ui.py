@@ -89,7 +89,7 @@ class IIRDF1PyfixpUI(QWidget):
         """
         # widget for quantization of coefficients 'b'
         self.wdg_wq_coeffs_b = FxWqUI(
-            fb_get('fxq', 'QCB'), objectName='fx_ui_wq_iir_df1_coeffs_b',
+            fb_get('fxq', 'q_c_b'), objectName='fx_ui_wq_iir_df1_coeffs_b',
             label='<b>Coeff. Quantization <i>b<sub>I.F&nbsp;</sub></i>:</b>',
             msb_lsb_vis='max', cmb_w_vis='on', cmb_w_items=self.cmb_wq_coeffs_b_items)
         lay_v_wq_coeffs_b = QVBoxLayout()
@@ -147,7 +147,7 @@ class IIRDF1PyfixpUI(QWidget):
         Ignore all other signals
 
         Note: If coefficient / accu quantization settings have been changed in the UI,
-        the referenced dicts `fil[0]['fxq']['QCB']`, `['QCA']` and `...['q_acc']`
+        the referenced dicts `fil[0]['fxq']['q_c_b']`, `['QCA']` and `...['q_acc']`
         have already been updated by the corresponding subwidgets `FxWqUI`
         """
         logger.debug("sig_rx:\n%s", pprint_log(dict_sig))
@@ -263,16 +263,16 @@ class IIRDF1PyfixpUI(QWidget):
         Calculate required number of integer bits for the largest 'b' coefficient
 
         The new value is written to the fixpoint coefficient dict
-        `fb_get('fxq', 'QCB')` and the UI is updated.
+        `fb_get('fxq', 'q_c_b')` and the UI is updated.
         """
         try:
             wi_b = int(np.ceil(np.log2((np.abs(np.max(fb_get('ba', 0)))))))
         except OverflowError:
             wi_b = 0
             logger.warning("Overflow error in calculation of word length.")
-        fb_set('fxq', 'QCB', 'wi', max(wi_b, 0))
+        fb_set('fxq', 'q_c_b', 'wi', max(wi_b, 0))
         # update quantizer settings and UI
-        self.wdg_wq_coeffs_b.dict2ui(fb_get('fxq', 'QCB'))
+        self.wdg_wq_coeffs_b.dict2ui(fb_get('fxq', 'q_c_b'))
 
     # --------------------------------------------------------------------------
     def update_accu_settings(self):
@@ -295,11 +295,11 @@ class IIRDF1PyfixpUI(QWidget):
 
         if qget_cmb_box(self.wdg_wq_accu.cmb_w) == 'a':
             fb_set('fxq', 'q_acc', 'wf', max(
-                fb_get('fxq', 'q_i', 'wf') + fb_get('fxq', 'QCB', 'wf'),
+                fb_get('fxq', 'q_i', 'wf') + fb_get('fxq', 'q_c_b', 'wf'),
                 fb_get('fxq', 'q_o', 'wf') + fb_get('fxq', 'QCA', 'wf')))
 
             fb_set('fxq', 'q_acc', 'wi', max(
-                fb_get('fxq', 'q_i', 'wi') + fb_get('fxq', 'QCB', 'wi'),
+                fb_get('fxq', 'q_i', 'wi') + fb_get('fxq', 'q_c_b', 'wi'),
                 fb_get('fxq', 'q_o', 'wi') + fb_get('fxq', 'QCA', 'wi')))
 
         # update UI and Q.q_dict (quantization settings) from filter dict
@@ -317,7 +317,7 @@ class IIRDF1PyfixpUI(QWidget):
         :class:`pyfda.input_widgets.input_fixpoint_specs.InputFixpointSpecs`.
         """
 
-        self.wdg_wq_coeffs_b.dict2ui(fb_get('fxq', 'QCB'))  # update coefficient quantization
+        self.wdg_wq_coeffs_b.dict2ui(fb_get('fxq', 'q_c_b'))  # update coefficient quantization
         self.wdg_wq_coeffs_a.dict2ui(fb_get('fxq', 'QCA'))  # settings
         self.update_accu_settings()   # update accumulator settings and UI
 

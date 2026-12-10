@@ -42,7 +42,7 @@ class FIRDFAmaranthMod(Elaboratable):
         Dictionary with coefficients and quantizer settings with a.o.
         the following keys : values
 
-        - 'QCB', value: array of coefficients as floats, scaled as `WI:WF`
+        - 'q_c_b', value: array of coefficients as floats, scaled as `WI:WF`
 
         - 'q_acc', value: dict with quantizer settings for the accumulator
 
@@ -90,11 +90,11 @@ class FIRDFAmaranthMod(Elaboratable):
         # Partial products: use accumulator settings and update word length
         # to sum of coefficient and input word lengths
         self.q_mul = fx.Fixed(p['q_acc'].copy())  # partial products
-        self.q_mul.set_qdict({'wi': self.p['q_i']['wi'] + self.p['QCB']['wi'] + delta_w,
-             'wf': self.p['q_i']['wf'] + self.p['QCB']['wf']})
+        self.q_mul.set_qdict({'wi': self.p['q_i']['wi'] + self.p['q_c_b']['wi'] + delta_w,
+             'wf': self.p['q_i']['wf'] + self.p['q_c_b']['wf']})
         self.w_mul = self.q_mul.q_dict['wi'] + self.q_mul.q_dict['wf'] + 1
-        # self.w_mul = 1 + delta_w + self.p['q_i']['wi'] + self.p['QCB']['wi']\
-        #    + self.p['q_i']['wf'] + self.p['QCB']['wf']
+        # self.w_mul = 1 + delta_w + self.p['q_i']['wi'] + self.p['q_c_b']['wi']\
+        #    + self.p['q_i']['wf'] + self.p['q_c_b']['wf']
 
         # Input and output signal are quantized in FIR_DF_Amaranth()
 
@@ -174,14 +174,14 @@ if __name__ == '__main__':
 
     set_fx(True)  # enable fixpoint mode
 
-    p = {'QCB': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
+    p = {'q_c_b': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
          'q_acc': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
          'q_i': {'wi': 2, 'wf': 3, 'ovfl': 'sat', 'quant': 'round'},
          'q_o': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'}
          }
 
-    q_b = fx.Fixed(p['QCB'])  # quantizer for transversal coeffs
+    q_b = fx.Fixed(p['q_c_b'])  # quantizer for transversal coeffs
     b_q = fx.quant_coeffs([1, 2, 3, 2, 1], q_b, out_frmt="qint")
     p.update({'ba': b_q})
 

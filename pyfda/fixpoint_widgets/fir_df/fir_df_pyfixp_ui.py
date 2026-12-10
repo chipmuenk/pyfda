@@ -79,12 +79,12 @@ class FirDfPyfixpUI(QWidget):
         output quantization
         """
         # widget for quantization of coefficients 'b'
-        # Attention: fil[0]['fxq']['QCB'] is self.wdg_wq_coeffs.q_dict
-        if 'QCB' not in fb_get('fxq'):
-            fb_set('fxq', 'QCB', {}, new_key=True, backup=False)
-            logger.warning("QCB key missing")
+        # Attention: fil[0]['fxq']['q_c_b'] is self.wdg_wq_coeffs.q_dict
+        if 'q_c_b' not in fb_get('fxq'):
+            fb_set('fxq', 'q_c_b', {}, new_key=True, backup=False)
+            logger.warning("q_c_b key missing")
         self.wdg_wq_coeffs = FxWqUI(
-            fb_get('fxq', 'QCB'), objectName='fx_ui_wq_fir_df_coeffs_b',
+            fb_get('fxq', 'q_c_b'), objectName='fx_ui_wq_fir_df_coeffs_b',
             label='<b>Coeff. Quantization <i>b<sub>I.F&nbsp;</sub></i>:</b>',
             msb_lsb_vis='max')
         lay_v_wq_coeffs = QVBoxLayout()
@@ -130,7 +130,7 @@ class FirDfPyfixpUI(QWidget):
         Ignore all other signals
 
         Note: If coefficient / accu quantization settings have been changed in the UI,
-        the referenced dicts `fil[0]['fxq']['QCB']` and `...['q_acc']` have already
+        the referenced dicts `fil[0]['fxq']['q_c_b']` and `...['q_acc']` have already
         been updated by the corresponding subwidgets `FxWqUI`
         """
         logger.debug("sig_rx:\n%s", pprint_log(dict_sig))
@@ -192,9 +192,9 @@ class FirDfPyfixpUI(QWidget):
         # calculate required accumulator word format and update filter dict
         if qget_cmb_box(self.wdg_wq_accu.cmb_w) in {'f', 'a'}:
             fb_set('fxq', 'q_acc', 'wf',\
-                   fb_get('fxq', 'q_i', 'wf') + fb_get('fxq', 'QCB', 'wf'))
+                   fb_get('fxq', 'q_i', 'wf') + fb_get('fxq', 'q_c_b', 'wf'))
             fb_set('fxq', 'q_acc', 'wi',\
-                   fb_get('fxq', 'q_i', 'wi') + fb_get('fxq', 'QCB', 'wi') + a_coeff)
+                   fb_get('fxq', 'q_i', 'wi') + fb_get('fxq', 'q_c_b', 'wi') + a_coeff)
 
         # update UI and Q.q_dict (quantization settings) from filter dict
         self.wdg_wq_accu.dict2ui(fb_get('fxq', 'q_acc'))
@@ -210,7 +210,7 @@ class FirDfPyfixpUI(QWidget):
         This is called from one level above by
         :class:`pyfda.input_widgets.input_fixpoint_specs.InputFixpointSpecs`.
         """
-        self.wdg_wq_coeffs.dict2ui(fb_get('fxq', 'QCB'))  # update coefficient wordlength
+        self.wdg_wq_coeffs.dict2ui(fb_get('fxq', 'q_c_b'))  # update coefficient wordlength
         self.update_accu_settings()   # update accumulator q settings and UI
 
     # --------------------------------------------------------------------------

@@ -33,7 +33,7 @@ class IIRDF1Pyfixp():
     p : dict
         Dictionary with quantizer settings with a.o. the following key: value pairs:
 
-        - 'QCB', value: dict with quantizer settings for transversal coefficients
+        - 'q_c_b', value: dict with quantizer settings for transversal coefficients
 
         - 'QCA', value: dict with quantizer settings for recursive coefficients
 
@@ -47,7 +47,7 @@ class IIRDF1Pyfixp():
 
         # create various quantizers and initialize / reset them
         self.q_a = fx.Fixed(self.p['QCA'])  # recursive coeffs
-        self.q_b = fx.Fixed(self.p['QCB'])  # transversal coeffs.
+        self.q_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs.
         self.q_mul_a = fx.Fixed(self.p['q_acc'].copy())  # partial products a y
         self.q_mul_b = fx.Fixed(self.p['q_acc'].copy())  # partial products b x
         self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
@@ -96,7 +96,7 @@ class IIRDF1Pyfixp():
 
         # update the quantizers
         self.q_a.set_qdict(self.p['QCA'])  # recursive coeffs (a)
-        self.q_b.set_qdict(self.p['QCB'])  # transversal b coeffs (b)
+        self.q_b.set_qdict(self.p['q_c_b'])  # transversal b coeffs (b)
         self.quant_acc.set_qdict(self.p['q_acc'])  # accumulator
         self.q_o.set_qdict(self.p['q_o'])  # output
 
@@ -108,11 +108,11 @@ class IIRDF1Pyfixp():
              'wf': self.p['q_o']['wf'] + self.p['QCA']['wf']})
 
         # Quantizer dict for partial products xq * bq
-        dw_b = int(np.ceil(np.log2(len(self.p['QCB']))))  # word growth
+        dw_b = int(np.ceil(np.log2(len(self.p['q_c_b']))))  # word growth
         # word format for sum of partial products b_i * x_i
         self.q_mul_b.set_qdict(
-            {'wi': self.p['q_i']['wi'] + self.p['QCB']['wi'] + dw_b,
-             'wf': self.p['q_i']['wf'] + self.p['QCB']['wf']})
+            {'wi': self.p['q_i']['wi'] + self.p['q_c_b']['wi'] + dw_b,
+             'wf': self.p['q_i']['wf'] + self.p['q_c_b']['wf']})
 
         # Quantize coefficients and store them in local attributes
         # This also resets the overflow counters.
@@ -288,7 +288,7 @@ if __name__ == '__main__':
     # Run widget standalone with
     # `python -m pyfda.fixpoint_widgets.iir_df1.iir_df1_pyfixp`
     fb_set('ba', np.array([1.1, 2.2, 3.3, 2, 1], [1, 0, 0, 0, 0.81]))
-    p = {'QCB': {'wi': 0, 'wf': 5, 'w_a_m': 'a',
+    p = {'q_c_b': {'wi': 0, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
         'QCA': {'wi': 1, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},

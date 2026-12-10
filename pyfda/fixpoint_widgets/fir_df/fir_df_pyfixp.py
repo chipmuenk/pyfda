@@ -46,7 +46,7 @@ class FIRDFPyfixp():
         self.p = p
 
         # create various quantizers and initialize / reset them
-        self.q_b = fx.Fixed(self.p['QCB'])  # transversal coeffs
+        self.q_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs
         self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
         self.quant_acc = fx.Fixed(self.p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(self.p['q_o'])  # output
@@ -86,7 +86,7 @@ class FIRDFPyfixp():
         q_mul = p['q_acc'].copy()
 
         # update the quantizers
-        self.q_b.set_qdict(self.p['QCB'])  # transversal coeffs.s
+        self.q_b.set_qdict(self.p['q_c_b'])  # transversal coeffs.s
         self.q_mul.set_qdict(q_mul)  # partial products
         self.quant_acc.set_qdict(self.p['q_acc'])  # accumulator
         self.q_o.set_qdict(self.p['q_o'])  # output
@@ -194,7 +194,7 @@ if __name__ == '__main__':
     # `python -m pyfda.fixpoint_widgets.fir_df.fir_df_pyfixp`
 
     fb_set('ba', np.array([1.1, 2.2, 3.3, 2, 1], []))  # example coefficients
-    p = {'QCB': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
+    p = {'q_c_b': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
          'q_acc': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
          'q_i': {'wi': 2, 'wf': 3, 'ovfl': 'sat', 'quant': 'round'},

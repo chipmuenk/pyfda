@@ -69,7 +69,7 @@ class FxWqUI(QWidget):
     q_dict: dict
         A dictionary containing the quantization settings that can be modified via
         the UI of this widget. This is usually a global quantization dict like
-        `<filter dict>['fxq']['QCB']`, it can also be a local dict.
+        `<filter dict>['fxq']['q_c_b']`, it can also be a local dict.
 
         Attention: The dict is passed by reference, its values are modified via the UI.
         The quantizer dict `self.Q.q_dict` contains a copy of these keys / values.
