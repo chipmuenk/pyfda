@@ -470,6 +470,29 @@ def get_sanitized_fil_keys(all_filters: bool = True, fil_list: list[dict] = None
     """
     keys_unsupported = []  # list for unsupported keys
     keys_missing = []  # list for missing keys
+    keys_wrong_type = []  # nested dict values with an incompatible type
+
+    def _sanitize_dict(data: dict, reference: dict, path: tuple = ()) -> dict:
+        """Recursively keep keys from the reference dict and fill missing defaults."""
+        cleaned = {}
+        for key, default in reference.items():
+            key_path = ".".join((*path, str(key)))
+            if key not in data:
+                keys_missing.append(key_path)
+                cleaned[key] = copy.deepcopy(default)
+            elif isinstance(default, dict):
+                if isinstance(data[key], dict):
+                    cleaned[key] = _sanitize_dict(data[key], default, (*path, str(key)))
+                else:
+                    keys_wrong_type.append(key_path)
+                    cleaned[key] = copy.deepcopy(default)
+            else:
+                cleaned[key] = data[key]
+
+        keys_unsupported.extend(
+            ".".join((*path, str(key))) for key in data if key not in reference
+        )
+        return cleaned
 
     if not fil_list:
         if all_filters:
@@ -477,18 +500,7 @@ def get_sanitized_fil_keys(all_filters: bool = True, fil_list: list[dict] = None
         else:
             fil_list = _fil[:1]  # list with only the first filter
 
-    fil_clean = [None] * len(fil_list)  # copy of the filter list with cleaned keys
-
-    for i in range(len(fil_list)):
-        # only copy the keys that are in the reference dict, remove unsupported keys.
-        fil_clean[i] = {k: v for k, v in fil_list[i].items() if k in fil_ref}
-        # add missing keys by unpacking fil_ref and overwriting with verified values
-        # from fil_clean[i]. Only the keys missing in fil_clean[i] are kept from fil_ref:
-        fil_clean[i] = {**fil_ref, **fil_clean[i]}
-        # collect unsupported and missing keys
-        keys_unsupported += [k for k in fil_list[i] if k not in fil_ref]
-        keys_missing += [k for k in fil_ref if k not in fil_list[i]]
-
+    fil_clean = [_sanitize_dict(fil_dict, fil_ref) for fil_dict in fil_list]
 
     # convert lists of warnings to sets to remove multiple warnings from multiple filter dicts
     if keys_unsupported:
@@ -499,6 +511,11 @@ def get_sanitized_fil_keys(all_filters: bool = True, fil_list: list[dict] = None
         logger.warning(
             "\n\tThe following keys are missing, they are copied from the reference dict:\n"
             "\t%s", sorted(set(keys_missing)))
+    if keys_wrong_type:
+        logger.warning(
+            "\n\tThe following nested dictionary values have an incompatible type, "
+            "they are replaced with values from the reference dict:\n\t%s",
+            sorted(set(keys_wrong_type)))
 
     return fil_clean
 
