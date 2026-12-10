@@ -468,21 +468,22 @@ def get_sanitized_fil_keys(all_filters: bool = True, fil_list: list[dict] = None
     list[dict]:
         The cleaned filter list of dict(s) with only the keys from the reference dict `fil_ref`.
     """
+    keys_unsupported = []  # list for unsupported keys
+    keys_missing = []  # list for missing keys
+
     if not fil_list:
         if all_filters:
             fil_list = _fil  # list of all filters
         else:
             fil_list = _fil[:1]  # list with only the first filter
 
-    keys_unsupported = []  # list for unsupported keys
-    keys_missing = []  # list for missing keys
     fil_clean = [None] * len(fil_list)  # copy of the filter list with cleaned keys
 
     for i in range(len(fil_list)):
         # only copy the keys that are in the reference dict, remove unsupported keys.
         fil_clean[i] = {k: v for k, v in fil_list[i].items() if k in fil_ref}
-        # add missing keys from the reference dict by overwriting with verified values
-        # from fil_clean[i]:
+        # add missing keys by unpacking fil_ref and overwriting with verified values
+        # from fil_clean[i]. Only the keys missing in fil_clean[i] are kept from fil_ref:
         fil_clean[i] = {**fil_ref, **fil_clean[i]}
         # collect unsupported and missing keys
         keys_unsupported += [k for k in fil_list[i] if k not in fil_ref]
