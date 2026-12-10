@@ -131,7 +131,7 @@ class FxWqUI(QWidget):
 
     ```
         self.wdg_wq_accu = FxWqUI(
-            fb_get('fxq', 'QACC'), objectName='wdg_wq_accu_inst',
+            fb_get('fxq', 'q_acc'), objectName='wdg_wq_accu_inst',
             label='<b>Accu Quantizer <i>Q<sub>A&nbsp;</sub></i>:</b>')
     ```
     """

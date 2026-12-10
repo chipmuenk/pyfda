@@ -91,9 +91,9 @@ class FirDfPyfixpUI(QWidget):
         lay_v_wq_coeffs.addWidget(self.wdg_wq_coeffs)
 
         # widget for accumulator quantization
-        # Attention: fil[0]['fxq']['QACC'] is self.wdg_wq_accu.q_dict
+        # Attention: fil[0]['fxq']['q_acc'] is self.wdg_wq_accu.q_dict
         self.wdg_wq_accu = FxWqUI(
-            fb_get('fxq', 'QACC'), objectName='fx_ui_wq_fir_df_accu',
+            fb_get('fxq', 'q_acc'), objectName='fx_ui_wq_fir_df_accu',
             cmb_w_vis='on', cmb_w_items=self.cmb_wq_accu_items,
             label='<b>Accu Format <i>Q<sub>ACC&nbsp;</sub></i>:</b>')
         lay_v_wq_accu = QVBoxLayout()
@@ -130,7 +130,7 @@ class FirDfPyfixpUI(QWidget):
         Ignore all other signals
 
         Note: If coefficient / accu quantization settings have been changed in the UI,
-        the referenced dicts `fil[0]['fxq']['QCB']` and `...['QACC']` have already
+        the referenced dicts `fil[0]['fxq']['QCB']` and `...['q_acc']` have already
         been updated by the corresponding subwidgets `FxWqUI`
         """
         logger.debug("sig_rx:\n%s", pprint_log(dict_sig))
@@ -176,7 +176,7 @@ class FirDfPyfixpUI(QWidget):
         requires more bits.
 
         The new values are written to the fixpoint coefficient dict
-        `fil[0]['fxq']['QACC']` and the UI is updated.
+        `fil[0]['fxq']['q_acc']` and the UI is updated.
         """
         # try:
         if qget_cmb_box(self.wdg_wq_accu.cmb_w) == 'f':
@@ -191,13 +191,13 @@ class FirDfPyfixpUI(QWidget):
 
         # calculate required accumulator word format and update filter dict
         if qget_cmb_box(self.wdg_wq_accu.cmb_w) in {'f', 'a'}:
-            fb_set('fxq', 'QACC', 'wf',\
+            fb_set('fxq', 'q_acc', 'wf',\
                    fb_get('fxq', 'q_i', 'wf') + fb_get('fxq', 'QCB', 'wf'))
-            fb_set('fxq', 'QACC', 'wi',\
+            fb_set('fxq', 'q_acc', 'wi',\
                    fb_get('fxq', 'q_i', 'wi') + fb_get('fxq', 'QCB', 'wi') + a_coeff)
 
         # update UI and Q.q_dict (quantization settings) from filter dict
-        self.wdg_wq_accu.dict2ui(fb_get('fxq', 'QACC'))
+        self.wdg_wq_accu.dict2ui(fb_get('fxq', 'q_acc'))
 
     # --------------------------------------------------------------------------
     def dict2ui(self) -> None:

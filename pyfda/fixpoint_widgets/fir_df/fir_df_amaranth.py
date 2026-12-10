@@ -46,7 +46,7 @@ class FIRDFAmaranth():
 
         - 'QCB', value: array of coefficients as floats, scaled as `WI:WF`
 
-        - 'QACC', value: dict with quantizer settings for the accumulator
+        - 'q_acc', value: dict with quantizer settings for the accumulator
 
         - 'q_mul', value: dict with quantizer settings for the partial products
            optional, 'quant' and 'sat' are both set to 'none' if there is none
@@ -61,8 +61,8 @@ class FIRDFAmaranth():
         }
         self.p = p  # parameter dictionary with coefficients etc.
         self.q_b = fx.Fixed(self.p['QCB'])  # transversal coeffs
-        # self.q_mul = fx.Fixed(self.p['QACC'].copy())  # partial products
-        # self.q_acc = fx.Fixed(self.p['QACC'])  # accumulator
+        # self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
+        # self.quant_acc = fx.Fixed(self.p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(self.p['q_o'])  # output
         self.init(p)
         logger.info("Instantiated fx filter '%s'", self.__class__.__name__)
@@ -238,7 +238,7 @@ if __name__ == '__main__':
 
     p = {'QCB': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
-         'QACC': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
+         'q_acc': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
          'q_i': {'wi': 2, 'wf': 3, 'ovfl': 'sat', 'quant': 'round'},
          'q_o': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'}
          }

@@ -44,7 +44,7 @@ class FIRDFAmaranthMod(Elaboratable):
 
         - 'QCB', value: array of coefficients as floats, scaled as `WI:WF`
 
-        - 'QACC', value: dict with quantizer settings for the accumulator
+        - 'q_acc', value: dict with quantizer settings for the accumulator
 
         - 'q_mul', value: dict with quantizer settings for the partial products
            optional, 'quant' and 'sat' are both set to 'none' if there is none
@@ -84,12 +84,12 @@ class FIRDFAmaranthMod(Elaboratable):
         delta_w = int(np.ceil(np.log2(self.L)))  # word growth
 
         # Accumulator settings
-        # self.q_acc = fx.Fixed(p['QACC'])  # accumulator
-        self.w_acc = self.p['QACC']['wi'] + self.p['QACC']['wf'] + 1  # total accu word length
+        # self.quant_acc = fx.Fixed(p['q_acc'])  # accumulator
+        self.w_acc = self.p['q_acc']['wi'] + self.p['q_acc']['wf'] + 1  # total accu word length
 
         # Partial products: use accumulator settings and update word length
         # to sum of coefficient and input word lengths
-        self.q_mul = fx.Fixed(p['QACC'].copy())  # partial products
+        self.q_mul = fx.Fixed(p['q_acc'].copy())  # partial products
         self.q_mul.set_qdict({'wi': self.p['q_i']['wi'] + self.p['QCB']['wi'] + delta_w,
              'wf': self.p['q_i']['wf'] + self.p['QCB']['wf']})
         self.w_mul = self.q_mul.q_dict['wi'] + self.q_mul.q_dict['wf'] + 1
@@ -126,7 +126,7 @@ class FIRDFAmaranthMod(Elaboratable):
         (but don't reset coefficient quantizers)
         """
         self.q_mul.reset_n()
-        # self.q_acc.reset_n()
+        # self.quant_acc.reset_n()
         # self.q_o.reset_n()
         self.zi = np.zeros(self.L - 1)
 
@@ -155,12 +155,12 @@ class FIRDFAmaranthMod(Elaboratable):
 
         # requantize from full partial product wordlength to accumulator format
         sum_accu = Signal(signed(self.w_acc))
-        m.d.comb += sum_accu.eq(requant(m, sum_full, self.q_mul.q_dict, self.p['QACC'])[0])
-        # m.d.comb += self.ovfl_acc_o.eq(requant(m, sum_full, self.q_mul.q_dict, self.p['QACC'])[1])
+        m.d.comb += sum_accu.eq(requant(m, sum_full, self.q_mul.q_dict, self.p['q_acc'])[0])
+        # m.d.comb += self.ovfl_acc_o.eq(requant(m, sum_full, self.q_mul.q_dict, self.p['q_acc'])[1])
 
         # requantize from accumulator format to output width
-        m.d.comb += self.o.eq(requant(m, sum_accu, self.p['QACC'], self.p['q_o'])[0])
-        # m.d.comb += self.ovfl_out_o.eq(requant(m, sum_accu, self.p['QACC'], self.p['q_o'])[1])
+        m.d.comb += self.o.eq(requant(m, sum_accu, self.p['q_acc'], self.p['q_o'])[0])
+        # m.d.comb += self.ovfl_out_o.eq(requant(m, sum_accu, self.p['q_acc'], self.p['q_o'])[1])
 
         return m   # return result as list of integers
 
@@ -176,7 +176,7 @@ if __name__ == '__main__':
 
     p = {'QCB': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
-         'QACC': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
+         'q_acc': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
          'q_i': {'wi': 2, 'wf': 3, 'ovfl': 'sat', 'quant': 'round'},
          'q_o': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'}
          }

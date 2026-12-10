@@ -110,7 +110,7 @@ class IIRDF1PyfixpUI(QWidget):
 
         # widget for accumulator quantization
         self.wdg_wq_accu = FxWqUI(
-            fb_get('fxq', 'QACC'), objectName='fx_ui_wq_iir_df1_accu',
+            fb_get('fxq', 'q_acc'), objectName='fx_ui_wq_iir_df1_accu',
             label='<b>Accu Quantizer <i>Q<sub>ACC&nbsp;</sub></i>:</b>',
             cmb_w_vis='on', cmb_w_items=self.cmb_wq_accu_items)
         lay_v_wq_accu = QVBoxLayout()
@@ -147,7 +147,7 @@ class IIRDF1PyfixpUI(QWidget):
         Ignore all other signals
 
         Note: If coefficient / accu quantization settings have been changed in the UI,
-        the referenced dicts `fil[0]['fxq']['QCB']`, `['QCA']` and `...['QACC']`
+        the referenced dicts `fil[0]['fxq']['QCB']`, `['QCA']` and `...['q_acc']`
         have already been updated by the corresponding subwidgets `FxWqUI`
         """
         logger.debug("sig_rx:\n%s", pprint_log(dict_sig))
@@ -287,23 +287,23 @@ class IIRDF1PyfixpUI(QWidget):
         coefficients and input signal, depending on which one is larger.
 
         The new values are written to the fixpoint coefficient dict
-        `fb_get('fxq', 'QACC')` and the UI is updated.
+        `fb_get('fxq', 'q_acc')` and the UI is updated.
         """
         # except BaseException as e: # Exception as e:
         #     logger.error("An error occured:", exc_info=True)
         #     return
 
         if qget_cmb_box(self.wdg_wq_accu.cmb_w) == 'a':
-            fb_set('fxq', 'QACC', 'wf', max(
+            fb_set('fxq', 'q_acc', 'wf', max(
                 fb_get('fxq', 'q_i', 'wf') + fb_get('fxq', 'QCB', 'wf'),
                 fb_get('fxq', 'q_o', 'wf') + fb_get('fxq', 'QCA', 'wf')))
 
-            fb_set('fxq', 'QACC', 'wi', max(
+            fb_set('fxq', 'q_acc', 'wi', max(
                 fb_get('fxq', 'q_i', 'wi') + fb_get('fxq', 'QCB', 'wi'),
                 fb_get('fxq', 'q_o', 'wi') + fb_get('fxq', 'QCA', 'wi')))
 
         # update UI and Q.q_dict (quantization settings) from filter dict
-        self.wdg_wq_accu.dict2ui(fb_get('fxq', 'QACC'))
+        self.wdg_wq_accu.dict2ui(fb_get('fxq', 'q_acc'))
 
     # --------------------------------------------------------------------------
     def dict2ui(self):

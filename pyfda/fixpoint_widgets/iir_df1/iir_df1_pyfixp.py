@@ -37,10 +37,10 @@ class IIRDF1Pyfixp():
 
         - 'QCA', value: dict with quantizer settings for recursive coefficients
 
-        - 'QACC', value: dict with accumulator quantizer settings
+        - 'q_acc', value: dict with accumulator quantizer settings
 
         - 'q_mul', value: dict with partial product quantizer settings
-            currently unused, created from a copy of the QACC dict
+            currently unused, created from a copy of the q_acc dict
     """
     def __init__(self, p):
         self.p = p
@@ -48,10 +48,10 @@ class IIRDF1Pyfixp():
         # create various quantizers and initialize / reset them
         self.q_a = fx.Fixed(self.p['QCA'])  # recursive coeffs
         self.q_b = fx.Fixed(self.p['QCB'])  # transversal coeffs.
-        self.q_mul_a = fx.Fixed(self.p['QACC'].copy())  # partial products a y
-        self.q_mul_b = fx.Fixed(self.p['QACC'].copy())  # partial products b x
-        self.q_mul = fx.Fixed(self.p['QACC'].copy())  # partial products
-        self.q_acc = fx.Fixed(self.p['QACC'])  # accumulator
+        self.q_mul_a = fx.Fixed(self.p['q_acc'].copy())  # partial products a y
+        self.q_mul_b = fx.Fixed(self.p['q_acc'].copy())  # partial products b x
+        self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
+        self.quant_acc = fx.Fixed(self.p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(self.p['q_o'])  # output
 
         self.init(p)
@@ -97,7 +97,7 @@ class IIRDF1Pyfixp():
         # update the quantizers
         self.q_a.set_qdict(self.p['QCA'])  # recursive coeffs (a)
         self.q_b.set_qdict(self.p['QCB'])  # transversal b coeffs (b)
-        self.q_acc.set_qdict(self.p['QACC'])  # accumulator
+        self.quant_acc.set_qdict(self.p['q_acc'])  # accumulator
         self.q_o.set_qdict(self.p['q_o'])  # output
 
         # Quantizer dict for partial products yq * aq
@@ -157,7 +157,7 @@ class IIRDF1Pyfixp():
         """
         self.q_mul_a.reset_n()
         self.q_mul_b.reset_n()
-        self.q_acc.reset_n()
+        self.quant_acc.reset_n()
         self.q_o.reset_n()
         self.zi_a = np.zeros(self.L - 1)
         self.zi_b = np.zeros(self.L - 1)
@@ -259,24 +259,24 @@ class IIRDF1Pyfixp():
 
             # - shift right recursive state (output) register
             # - accumulate partial products `xb_q` and `ya_q`, requantize the results
-            #   to accumulator word formats `q_acc` and calculate the difference
+            #   to accumulator word formats `quant_acc` and calculate the difference
             # - requantize the result to output word format `q_o`
             # - insert last accumulator value quantized to output format into recursive
             #   (output) state register
             self.zi_a[1:] = self.zi_a[:-1]
             y_q[k] = self.q_o.requant(
-                (self.q_acc.requant(np.sum(xb_q), self.q_mul_b)
-                - self.q_acc.requant(np.sum(ya_q), self.q_mul_a)),
-                                self.q_acc)
+                (self.quant_acc.requant(np.sum(xb_q), self.q_mul_b)
+                - self.quant_acc.requant(np.sum(ya_q), self.q_mul_a)),
+                                self.quant_acc)
             self.zi_a[0] = y_q[k]
 
         self.zi_b = self.zi_b[-(self.L-1):]  # store last L-1 inputs (i.e. the L-1 registers)
 
-        # Overflows in q_mul are added to overflows in q_acc, then q_mul is reset
-        if self.q_acc.n_over > 0 or self.q_mul_a.n_over > 0 or self.q_mul_b.n_over > 0:
+        # Overflows in q_mul are added to overflows in quant_acc, then q_mul is reset
+        if self.quant_acc.n_over > 0 or self.q_mul_a.n_over > 0 or self.q_mul_b.n_over > 0:
             logger.warning("Overflows: N_Acc = %d, N_Mul_a = %d, N_Mul_b = %d.",
-                           self.q_acc.n_over, self.q_mul_a.n_over, self.q_mul_b.n_over)
-        self.q_acc.n_over += self.q_mul_a.n_over + self.q_mul_b.n_over
+                           self.quant_acc.n_over, self.q_mul_a.n_over, self.q_mul_b.n_over)
+        self.quant_acc.n_over += self.q_mul_a.n_over + self.q_mul_b.n_over
         self.q_mul_a.reset_n()
         self.q_mul_b.reset_n()
 
@@ -292,7 +292,7 @@ if __name__ == '__main__':
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
         'QCA': {'wi': 1, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
-         'QACC': {'wi': 4, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
+         'q_acc': {'wi': 4, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
          'q_i': {'wi': 2, 'wf': 3, 'ovfl': 'sat', 'quant': 'round'},
          'q_o': {'wi': 5, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'}
          }

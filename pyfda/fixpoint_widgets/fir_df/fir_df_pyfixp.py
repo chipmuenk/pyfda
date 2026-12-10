@@ -37,7 +37,7 @@ class FIRDFPyfixp():
 
         - 'b', value: array of coefficients as floats, scaled as `WI:WF`
 
-        - 'QACC', value: dict with quantizer settings for the accumulator
+        - 'q_acc', value: dict with quantizer settings for the accumulator
 
         - 'q_mul', value: dict with quantizer settings for the partial products
            optional, 'quant' and 'sat' are both set to 'none' if there is none
@@ -47,8 +47,8 @@ class FIRDFPyfixp():
 
         # create various quantizers and initialize / reset them
         self.q_b = fx.Fixed(self.p['QCB'])  # transversal coeffs
-        self.q_mul = fx.Fixed(self.p['QACC'].copy())  # partial products
-        self.q_acc = fx.Fixed(self.p['QACC'])  # accumulator
+        self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
+        self.quant_acc = fx.Fixed(self.p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(self.p['q_o'])  # output
 
         self.init(p)
@@ -83,12 +83,12 @@ class FIRDFPyfixp():
 
         self.p = p  # parameter dictionary with coefficients etc.
 
-        q_mul = p['QACC'].copy()
+        q_mul = p['q_acc'].copy()
 
         # update the quantizers
         self.q_b.set_qdict(self.p['QCB'])  # transversal coeffs.s
         self.q_mul.set_qdict(q_mul)  # partial products
-        self.q_acc.set_qdict(self.p['QACC'])  # accumulator
+        self.quant_acc.set_qdict(self.p['q_acc'])  # accumulator
         self.q_o.set_qdict(self.p['q_o'])  # output
 
         # Quantize coefficients and store them in local attributes
@@ -116,7 +116,7 @@ class FIRDFPyfixp():
         (but don't reset coefficient quantizers)
         """
         self.q_mul.reset_n()
-        self.q_acc.reset_n()
+        self.quant_acc.reset_n()
         self.q_o.reset_n()
         self.zi = np.zeros(self.L - 1)
 
@@ -172,20 +172,20 @@ class FIRDFPyfixp():
             xb_q = self.q_mul.fixp(self.zi[k:k + self.L] * self.b_q,
                                    in_frmt=fb_get('qfrmt'), out_frmt=fb_get('qfrmt'))
             # accumulate x_bq to get accu[k]
-            y_q[k] = self.q_acc.fixp(np.sum(xb_q), in_frmt=fb_get('qfrmt'),
+            y_q[k] = self.quant_acc.fixp(np.sum(xb_q), in_frmt=fb_get('qfrmt'),
                                      out_frmt=fb_get('qfrmt'))
 
         self.zi = self.zi[-(self.L-1):]  # store last L-1 inputs (i.e. the L-1 registers)
 
-        # Overflows in q_mul are added to overflows in q_acc, then q_mul is reset
-        if self.q_acc.q_dict['n_over'] > 0 or self.q_mul.q_dict['n_over'] > 0:
+        # Overflows in q_mul are added to overflows in quant_acc, then q_mul is reset
+        if self.quant_acc.q_dict['n_over'] > 0 or self.q_mul.q_dict['n_over'] > 0:
             logger.warning("Overflows: N_Acc = %d, N_Mul = %d",
-                           self.q_acc.q_dict['n_over'], self.q_mul.q_dict['n_over'])
+                           self.quant_acc.q_dict['n_over'], self.q_mul.q_dict['n_over'])
 
-        self.q_acc.q_dict['n_over'] = self.q_acc.q_dict['n_over'] + self.q_mul.q_dict['n_over']
+        self.quant_acc.q_dict['n_over'] = self.quant_acc.q_dict['n_over'] + self.q_mul.q_dict['n_over']
         self.q_mul.reset_n()
 
-        return self.q_o.requant(y_q[:len(x)], self.q_acc), self.zi
+        return self.q_o.requant(y_q[:len(x)], self.quant_acc), self.zi
 
 
 # ------------------------------------------------------------------------------
@@ -196,7 +196,7 @@ if __name__ == '__main__':
     fb_set('ba', np.array([1.1, 2.2, 3.3, 2, 1], []))  # example coefficients
     p = {'QCB': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
-         'QACC': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
+         'q_acc': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
          'q_i': {'wi': 2, 'wf': 3, 'ovfl': 'sat', 'quant': 'round'},
          'q_o': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'}
          }

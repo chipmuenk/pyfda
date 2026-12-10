@@ -697,7 +697,7 @@ if __name__ == '__main__':
     logging.basicConfig()  # setup a basic logger
 
     print('zpk: ' + str(fb_get('zpk', 0)))
-    print('fxq QACC WF: ' + str(fb_get('fxq', 'QACC', 'wf')))
+    print('fxq q_acc WF: ' + str(fb_get('fxq', 'q_acc', 'wf')))
     print('fxq QI WF: ' + str(fb_get('fxq', 'q_i', 'wf')))
     fb_set('ft', 'CIC')
     print('ft: ' + str(fb_get('ft')))
@@ -707,17 +707,17 @@ if __name__ == '__main__':
     fb_set('xxx', 13)  # key does not exist
     fb_set('xxx', 13, new_key=True)  # create new key
     print('xxx: ' + str(fb_get('xxx')))  # ... and read it back
-    fb_set('fxq', 'QACC', 'wf', 12)  # set a key within a sub-dict
-    print('fxq QACC WF: ' + str(fb_get('fxq', 'QACC', 'wf')))  # ... and read it back
-    print('fxq QACC 1: ' + str(fb_get('fxq', 'QACC')))  # ... and read the whole sub-dict
-    fb_set('fxq', 'QACC', {'wf': 1, 'wi': 2})  # set a sub-dict
-    print('fxq QACC 2: ' + str(fb_get('fxq', 'QACC')))  # ... and read it back
+    fb_set('fxq', 'q_acc', 'wf', 12)  # set a key within a sub-dict
+    print('fxq q_acc WF: ' + str(fb_get('fxq', 'q_acc', 'wf')))  # ... and read it back
+    print('fxq q_acc 1: ' + str(fb_get('fxq', 'q_acc')))  # ... and read the whole sub-dict
+    fb_set('fxq', 'q_acc', {'wf': 1, 'wi': 2})  # set a sub-dict
+    print('fxq q_acc 2: ' + str(fb_get('fxq', 'q_acc')))  # ... and read it back
     print("Expected error: Setting a sub-dict with wrong key 'WA'")
-    fb_set('fxq', 'QACC', {'wf': 1, 'WA': 2, 'quant': 'well...'})  # set a sub-dict with wrong key
-    print('fxq QACC 3: ' + str(fb_get('fxq', 'QACC')))  # ... and read it back
+    fb_set('fxq', 'q_acc', {'wf': 1, 'WA': 2, 'quant': 'well...'})  # set a sub-dict with wrong key
+    print('fxq q_acc 3: ' + str(fb_get('fxq', 'q_acc')))  # ... and read it back
 
-    fb_set('fxq', {'QACC': {'wf': 49, 'wi': 50}})  # set a nested sub-dict
-    print('fxq QACC 4: ' + str(fb_get('fxq', 'QACC')))  # ... and read it back
+    fb_set('fxq', {'q_acc': {'wf': 49, 'wi': 50}})  # set a nested sub-dict
+    print('fxq q_acc 4: ' + str(fb_get('fxq', 'q_acc')))  # ... and read it back
     print("Expected error: Wrong type for WF (in subdictionary)")
-    fb_set('fxq', 'QACC', {'wf': 'a', 'wi': 5, 'n_over': 7})  # wrong type for WF
-    print('fxq QACC 5: ' + str(fb_get('fxq', 'QACC')))  # ... and read it back
+    fb_set('fxq', 'q_acc', {'wf': 'a', 'wi': 5, 'n_over': 7})  # wrong type for WF
+    print('fxq q_acc 5: ' + str(fb_get('fxq', 'q_acc')))  # ... and read it back

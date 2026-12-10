@@ -463,7 +463,7 @@ class Fixed():
         """
         # read valid keys and default values for quantization dict from filterbroker
         # e.g. {'wi': 0, 'wf': 15, 'w_a_m': 'm', 'quant': 'round', 'ovfl': 'sat', 'n_over': 0}
-        self.q_dict_default = fb_get('fxq', 'QACC')
+        self.q_dict_default = fb_get('fxq', 'q_acc')
         # these attributes are calculated and should be regarded as read-only
         self.lsb = 2. ** -self.q_dict_default['wf']
         self.msb = 2. ** (self.q_dict_default['wi'] - 1)
