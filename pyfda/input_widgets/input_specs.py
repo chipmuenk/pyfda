@@ -435,7 +435,9 @@ class InputSpecs(QWidget):
 
         # update info string
         self._load_info_text()
+        self.cmb_filter_load.blockSignals(True)  # prevent triggering of _load_filter() again
         self.cmb_filter_load.setCurrentIndex(0)
+        self.cmb_filter_load.blockSignals(False)
         self.emit({'data_changed': 'filter_loaded'})
         self.color_design_button("ok")
 
