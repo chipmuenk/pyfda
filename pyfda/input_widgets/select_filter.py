@@ -288,7 +288,6 @@ class SelectFilter(QWidget):
         """
         # Read current setting of comboBox as string and store it in `self.rt`
         self.rt = qget_cmb_box(self.cmb_response_type)
-        logger.warning("Response type changed to: %s", self.rt)
 
         # Get list of available filter types for new rt
         ft_list = list(FTB.fil_tree[self.rt].keys())  # conversion to list needed for Py3
@@ -321,7 +320,6 @@ class SelectFilter(QWidget):
         """
         # Read out current setting of comboBox and convert to string
         self.ft = qget_cmb_box(self.cmb_filter_type)
-        logger.warning("Filter type changed to: %s", self.ft)
 
         # ---------------------------------------------------------------
         # Get all available design methods for new ft from fil_tree and
