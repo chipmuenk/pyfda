@@ -556,14 +556,14 @@ def fil_save(arg: np.ndarray, format_in: str, sender: str, convert: bool = True)
             fb_set('ft', 'iir')
 
         # equalize if b and a subarrays have different lengths:
-        D = len(b) - len(a)
-        if D > 0:  # b is longer than a -> fill up a with zeros
-            a = np.append(a, np.zeros(D))
-        elif D < 0:  # a is longer than b -> fill up b with zeros
+        delta_b_a = len(b) - len(a)
+        if delta_b_a > 0:  # b is longer than a -> fill up a with zeros
+            a = np.append(a, np.zeros(delta_b_a))
+        elif delta_b_a < 0:  # a is longer than b -> fill up b with zeros
             if fb_get('ft') == 'iir':
-                b = np.append(b, np.zeros(-D))  # make filter causal, fill up b with zeros
+                b = np.append(b, np.zeros(-delta_b_a))  # make filter causal, fill up b with zeros
             else:
-                a = a[:D]  # FIR, discard last D elements of a (only zeros anyway)
+                a = a[:delta_b_a]  # FIR, discard last delta_b_a elements of a (only zeros anyway)
 
         fb_set('n_fil', len(b) - 1)  # correct filter order accordingly
         fb_set('ba', np.asarray([np.array(b, dtype=complex), np.array(a, dtype=complex)]))
