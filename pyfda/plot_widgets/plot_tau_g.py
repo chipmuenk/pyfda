@@ -19,7 +19,7 @@ from pyfda.pyfda_rc import params
 from pyfda.config_file_parser import ConfigFileParser as CFP
 from pyfda.filterbroker import fb_get
 from pyfda.libs.pyfda_qt_lib import qcmb_box_populate
-from pyfda.libs.pyfda_sig_lib import group_delay
+from pyfda.libs.group_delay import group_delay
 from pyfda.libs.compat import (QCheckBox, QWidget, QFrame, QComboBox,
                                QHBoxLayout, pyqtSignal)
 
@@ -34,9 +34,7 @@ CMB_ALGORITHM_ITEMS =\
         ("scipy", "Scipy", "<span>Scipy algorithm.</span>"),
         ("jos", "JOS", "<span>J.O. Smith's algorithm.</span>"),
         ("shpak", "Shpak", "<span>Shpak's algorithm for SOS and other IIR"
-        "filters.</span>"),
-        ("diff", "Diff", "<span>Textbook-style, differentiate the phase."
-        "</span>")
+        "filters.</span>")
         ]
 
 class PlotTauG(QWidget):
@@ -154,7 +152,7 @@ class PlotTauG(QWidget):
         if fb_get('creator', 0) == 'sos':  # one of 'sos', 'zpk', 'ba'
             self.w, self.tau_g = group_delay(
                 fb_get('sos'), nfft=CFP.conf_settings['N_FFT'],
-                sos=True, whole=True, verbose=self.chk_warnings.isChecked(),
+                whole=True, verbose=self.chk_warnings.isChecked(),
                 alg=self.cmb_algorithm.currentData())
         else:
             self.w, self.tau_g = group_delay(
