@@ -433,7 +433,7 @@ class InputSpecs(QWidget):
             fb.fil_copy(src=str(src), dest="0")
             logger.warning("copy %s -> 0", src)
 
-        # update info string
+        # update info string and reset combo box to "Load" (index 0)
         self._load_info_text()
         self.cmb_filter_load.blockSignals(True)  # prevent triggering of _load_filter() again
         self.cmb_filter_load.setCurrentIndex(0)
