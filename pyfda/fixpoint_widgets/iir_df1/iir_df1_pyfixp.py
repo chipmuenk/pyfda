@@ -47,7 +47,7 @@ class IIRDF1Pyfixp():
 
         # create various quantizers and initialize / reset them
         self.q_a = fx.Fixed(self.p['QCA'])  # recursive coeffs
-        self.q_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs.
+        self.q_c_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs.
         self.q_mul_a = fx.Fixed(self.p['q_acc'].copy())  # partial products a y
         self.q_mul_b = fx.Fixed(self.p['q_acc'].copy())  # partial products b x
         self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
@@ -96,7 +96,7 @@ class IIRDF1Pyfixp():
 
         # update the quantizers
         self.q_a.set_qdict(self.p['QCA'])  # recursive coeffs (a)
-        self.q_b.set_qdict(self.p['q_c_b'])  # transversal b coeffs (b)
+        self.q_c_b.set_qdict(self.p['q_c_b'])  # transversal b coeffs (b)
         self.quant_acc.set_qdict(self.p['q_acc'])  # accumulator
         self.q_o.set_qdict(self.p['q_o'])  # output
 
@@ -117,7 +117,7 @@ class IIRDF1Pyfixp():
         # Quantize coefficients and store them in local attributes
         # This also resets the overflow counters.
         self.a_q = fx.quant_coeffs(fb_get('ba', 1), self.q_a, recursive=True)
-        self.b_q = fx.quant_coeffs(fb_get('ba', 0), self.q_b)
+        self.b_q = fx.quant_coeffs(fb_get('ba', 0), self.q_c_b)
 
         if np.iscomplexobj(self.a_q):
             self.a_q = self.a_q.real

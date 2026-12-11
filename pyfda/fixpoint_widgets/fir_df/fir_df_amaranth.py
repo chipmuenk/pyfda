@@ -60,7 +60,7 @@ class FIRDFAmaranth():
                  'tooltip': 'Generate Verilog code for the filter'}
         }
         self.p = p  # parameter dictionary with coefficients etc.
-        self.q_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs
+        self.q_c_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs
         # self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
         # self.quant_acc = fx.Fixed(self.p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(self.p['q_o'])  # output
@@ -95,7 +95,7 @@ class FIRDFAmaranth():
         if not get_fx():
             return
 
-        b_q = fx.quant_coeffs(fb_get('ba', 0), self.q_b, out_frmt="qint")
+        b_q = fx.quant_coeffs(fb_get('ba', 0), self.q_c_b, out_frmt="qint")
         self.L = len(b_q)
 
         self.reset()
@@ -243,8 +243,8 @@ if __name__ == '__main__':
          'q_o': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'}
          }
 
-    q_b = fx.Fixed(p['q_c_b'])  # quantizer for transversal coeffs
-    b_q = fx.quant_coeffs([1, 2, 3, 2, 1], q_b, out_frmt="qint")
+    q_c_b = fx.Fixed(p['q_c_b'])  # quantizer for transversal coeffs
+    b_q = fx.quant_coeffs([1, 2, 3, 2, 1], q_c_b, out_frmt="qint")
     q_i = fx.Fixed(p['q_i'])
     q_o = fx.Fixed(p['q_o'])
 
