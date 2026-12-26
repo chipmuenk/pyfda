@@ -33,29 +33,20 @@ class FIRDFPyfixp():
     ----------
     p : dict
         Dictionary with coefficients and quantizer settings with a.o.
-        the following keys : values
+        the following key : value pairs
 
-        - 'b', value: array of coefficients as floats, scaled as `WI:WF`
-
-        - 'q_acc', value: dict with quantizer settings for the accumulator
-
-        - 'q_mul', value: dict with quantizer settings for the partial products
-           optional, 'quant' and 'sat' are both set to 'none' if there is none
+        - 'q_c_b' : array of coefficients as floats, scaled as `WI:WF`
+        - 'q_acc' : dict with quantizer settings for the accumulator
+        - 'q_mul' : dict with quantizer settings for the partial products (optional)
+                'quant' and 'sat' are both set to 'none' if there is none
+        - 'q_o' : dict with quantizer settings for the output
     """
     def __init__(self, p):
-        self.p = p
-
-        # create various quantizers and initialize / reset them
-        self.q_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs
-        self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
-        self.quant_acc = fx.Fixed(self.p['q_acc'])  # accumulator
-        self.q_o = fx.Fixed(self.p['q_o'])  # output
-
         self.init(p)
         logger.info("Instantiated fx filter")
 
     # ---------------------------------------------------------
-    def init(self, p, zi: np.ndarray = None) -> None:
+    def init(self, p: dict, zi: np.ndarray = None) -> None:
         """
         Initialize filter with parameter dict `p` by initialising all registers
         and quantizers.
@@ -81,15 +72,19 @@ class FIRDFPyfixp():
         if not get_fx():
             return
 
-        self.p = p  # parameter dictionary with coefficients etc.
+        # create various quantizers and initialize / reset them
+        self.q_b = fx.Fixed(p['q_c_b'])  # transversal coeffs
+        self.q_mul = fx.Fixed(p['q_acc'].copy())  # partial products
+        self.quant_acc = fx.Fixed(p['q_acc'])  # accumulator
+        self.q_o = fx.Fixed(p['q_o'])  # output
 
         q_mul = p['q_acc'].copy()
 
         # update the quantizers
-        self.q_b.set_qdict(self.p['q_c_b'])  # transversal coeffs.s
+        self.q_b.set_qdict(p['q_c_b'])  # transversal coeffs.s
         self.q_mul.set_qdict(q_mul)  # partial products
-        self.quant_acc.set_qdict(self.p['q_acc'])  # accumulator
-        self.q_o.set_qdict(self.p['q_o'])  # output
+        self.quant_acc.set_qdict(p['q_acc'])  # accumulator
+        self.q_o.set_qdict(p['q_o'])  # output
 
         # Quantize coefficients and store them in local attributes
         # This also resets the overflow counters.
@@ -143,7 +138,7 @@ class FIRDFPyfixp():
         -------
         yq : ndarray
             The quantized input value(s) as an ndarray of np.float64
-            and the same shape as `x` resp. `b` (impulse response).
+            and the same shape as `x` resp. `q_c_b` (impulse response).
         """
         if zi:
             if len(zi) == self.fil_len - 1:   # use zi as it is
