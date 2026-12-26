@@ -71,14 +71,13 @@ class IIRDF1Pyfixp():
             `__init__()` for details)
 
         zi_b : array-like
-            Initialize `L = len(b) = len(a)` filter registers. Strictly speaking,
+            Initialize `fil_len = len(b) = len(a)` filter registers. Strictly speaking,
              `zi_b[0]` is not a register but the current input value.
             When `len(zi_b) != len(b)`, truncate or fill up with zeros.
             When `zi_b == None`, all registers are filled with zeros.
-            When `len(b) != len(a)` throw an error
 
         zi_a : array-like
-            Initialize `L = len(b) - 1` filter registers. Strictly speaking,
+            Initialize `fil_len = len(b) - 1` filter registers. Strictly speaking,
              `zi_b[0]` is not a register but the current input value.
             When `len(zi_b) != len(b) - 1`, truncate or fill up with zeros.
             When `zi_b == None`, all registers are filled with zeros.
@@ -128,26 +127,27 @@ class IIRDF1Pyfixp():
             logger.warning(
                 "Complex fixpoint coefficients b_q are not supported, casting to real.")
 
-        self.L = max(len(self.b_q), len(self.a_q))  # filter length = number of taps
+        self.fil_len = max(len(self.b_q), len(self.a_q))  # filter length = number of taps
 
         self.reset() # reset overflow counters (except coeffs) and registers
 
-        # Initialize filter memory with passed values zi_b, zi_a and fill up with zeros
-        # or truncate to filter length L
+        # Initialize filter memory with passed values zi_b, zi_a
         if zi_b is not None:
-            if len(zi_b) == self.L - 1:
+            if len(zi_b) == self.fil_len - 1:
                 self.zi_b = zi_b
-            elif len(zi_b) < self.L - 1:
-                self.zi_b = np.concatenate((zi_b, np.zeros(self.L - 1 - len(zi_b))))
-            else:
-                self.zi_b = zi_b[:self.L - 1]
+            elif len(zi_b) < self.fil_len - 1:  # fill up with zeros
+                self.zi_b = np.concatenate((zi_b, np.zeros(self.fil_len - 1 - len(zi_b))))
+            else:  # truncate
+                self.zi_b = zi_b[:self.fil_len - 1]
 
         if zi_a is not None:
-            if len(zi_a) == self.L - 1:   # use zi_a as it is
+            if len(zi_a) == self.fil_len - 1:   # use zi_a as it is
                 self.zi_a = zi_a
             else:
-                logger.warning("length of zi_a is %d != %d", len(zi_a), self.L - 1)
-                self.zi_a = np.zeros(self.L - 1)
+                logger.warning(
+                    "Length of register a differs from filter length, %d != %d\n", len(zi_a), self.fil_len - 1,
+                    "\tinitializing register a with zeros.")
+                self.zi_a = np.zeros(self.fil_len - 1)
 
     # ---------------------------------------------------------
     def reset(self) -> None:
@@ -159,8 +159,8 @@ class IIRDF1Pyfixp():
         self.q_mul_b.reset_n()
         self.quant_acc.reset_n()
         self.q_o.reset_n()
-        self.zi_a = np.zeros(self.L - 1)
-        self.zi_b = np.zeros(self.L - 1)
+        self.zi_a = np.zeros(self.fil_len - 1)
+        self.zi_b = np.zeros(self.fil_len - 1)
 
     # ---------------------------------------------------------
     def fxfilter(self, x: np.ndarray = None,
@@ -210,37 +210,37 @@ class IIRDF1Pyfixp():
             and the same shape as `x` resp. `b` or `a`(impulse response).
 
         zi_b : ndarray
-            The content of the L-1 transversal state registers with the
-            last L-1 input values
+            The content of the `fil_len-1` transversal state registers with the
+            last `fil_len-1` input values
 
         zi_a : ndarray
-            The content of the L-1 recursive state registers with the
-            last L-1 output values
+            The content of the `fil_len-1` recursive state registers with the
+            last `fil_len-1` output values
         """
         qfrmt = fb_get('qfrmt')
 
         # if initial conditions `zi_a` or `zi_b` have been given, use them:
         if zi_b is not None:
-            if len(zi_b) == self.L - 1:   # use zi_b as it is
+            if len(zi_b) == self.fil_len - 1:   # use zi_b as it is
                 self.zi_b = zi_b
-            elif len(zi_b) < self.L - 1:  # append zeros
-                self.zi_b = np.concatenate((zi_b, np.zeros(self.L - 1 - len(zi_b))))
+            elif len(zi_b) < self.fil_len - 1:  # append zeros
+                self.zi_b = np.concatenate((zi_b, np.zeros(self.fil_len - 1 - len(zi_b))))
             else:                         # truncate zi_b
-                self.zi_b = zi_b[:self.L - 1]
+                self.zi_b = zi_b[:self.fil_len - 1]
                 logger.warning("len(zi_b) > len(coeff) - 1, zi_b was truncated")
 
         if zi_a is not None:
-            if len(zi_a) == self.L - 1:   # use zi_a as it is
+            if len(zi_a) == self.fil_len - 1:   # use zi_a as it is
                 self.zi_a = zi_a
-            elif len(zi_a) < self.L - 1:  # append zeros
-                self.zi_a = np.concatenate((zi_a, np.zeros(self.L - 1 - len(zi_a))))
+            elif len(zi_a) < self.fil_len - 1:  # append zeros
+                self.zi_a = np.concatenate((zi_a, np.zeros(self.fil_len - 1 - len(zi_a))))
             else:                         # truncate zi_b
-                self.zi_a = zi_a[:self.L - 1]
+                self.zi_a = zi_a[:self.fil_len - 1]
                 logger.warning("len(zi_a) > len(coeff) - 1, zi_a was truncated")
 
         # initialize quantized partial products and output arrays
         y_q = xb_q = np.zeros(len(x))
-        ya_q = np.zeros(self.L - 1)
+        ya_q = np.zeros(self.fil_len - 1)
 
         self.zi_b = np.concatenate((self.zi_b, x))
 
@@ -270,7 +270,7 @@ class IIRDF1Pyfixp():
                                 self.quant_acc)
             self.zi_a[0] = y_q[k]
 
-        self.zi_b = self.zi_b[-(self.L-1):]  # store last L-1 inputs (i.e. the L-1 registers)
+        self.zi_b = self.zi_b[-(self.fil_len-1):]  # store last fil_len-1 inputs (registers)
 
         # Overflows in q_mul are added to overflows in quant_acc, then q_mul is reset
         if self.quant_acc.n_over > 0 or self.q_mul_a.n_over > 0 or self.q_mul_b.n_over > 0:

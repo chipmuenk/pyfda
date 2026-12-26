@@ -786,7 +786,7 @@ class InputFixpointSpecs(QWidget):
             0 for sucessful fx widget construction, -1 for error
         """
         try:
-            # initialize fixpoint filter instance with fixpoint quantizer
+            # initialize fixpoint filter instance with fixpoint quantizer dict
             self.fx_filt_ui.fx_filt.init(fb_get('fxq'))
 
             return 0

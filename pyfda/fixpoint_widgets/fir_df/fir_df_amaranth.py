@@ -96,7 +96,7 @@ class FIRDFAmaranth():
             return
 
         b_q = fx.quant_coeffs(fb_get('ba', 0), self.q_b, out_frmt="qint")
-        self.L = len(b_q)
+        self.fil_len = len(b_q)
 
         self.reset()
 
@@ -109,12 +109,12 @@ class FIRDFAmaranth():
         # or truncate to filter length
         ######  NOT IMPLEMENTED YET - Amaranth remembers state variables between sims?
         if zi is not None:
-            if len(zi) == self.L - 1:
+            if len(zi) == self.fil_len - 1:
                 self.zi = zi
-            elif len(zi) < self.L - 1:
-                self.zi = np.concatenate((zi, np.zeros(self.L - 1 - len(zi))))
+            elif len(zi) < self.fil_len - 1:
+                self.zi = np.concatenate((zi, np.zeros(self.fil_len - 1 - len(zi))))
             else:
-                self.zi = zi[:self.L - 1]
+                self.zi = zi[:self.fil_len - 1]
 
         self.sim = Simulator(self.mod)
         # with Simulator(m) as sim:
@@ -152,7 +152,7 @@ class FIRDFAmaranth():
         (but don't reset coefficient quantizers)
         """
         self.q_o.reset_n()
-        self.zi = np.zeros(self.L - 1)
+        self.zi = np.zeros(self.fil_len - 1)
 
     # ---------------------------------------------------------
     def fxfilter(self, x: np.ndarray = None, zi: np.ndarray = None) -> np.ndarray:
@@ -182,16 +182,16 @@ class FIRDFAmaranth():
 
         # -------------------------
         if zi is not None:
-            if len(zi) == self.L - 1:   # use zi as it is
+            if len(zi) == self.fil_len - 1:   # use zi as it is
                 self.zi = zi
-            elif len(zi) < self.L - 1:  # append zeros
-                self.zi = np.concatenate((zi, np.zeros(self.L - 1 - len(zi))))
+            elif len(zi) < self.fil_len - 1:  # append zeros
+                self.zi = np.concatenate((zi, np.zeros(self.fil_len - 1 - len(zi))))
             else:                       # truncate zi
-                self.zi = zi[:self.L - 1]
+                self.zi = zi[:self.fil_len - 1]
                 logger.warning("len(zi) > len(b) - 1, zi was truncated")
 
         # store last L-1 inputs (i.e. the L-1 registers)
-        self.zi = np.concatenate((self.zi, x))[-(self.L-1):]
+        self.zi = np.concatenate((self.zi, x))[-(self.fil_len-1):]
 
         # Calculate response by:
         # - append new stimuli `x` to register state `self.zi`

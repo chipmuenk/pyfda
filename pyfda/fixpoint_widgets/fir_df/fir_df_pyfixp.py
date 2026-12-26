@@ -95,19 +95,19 @@ class FIRDFPyfixp():
         # This also resets the overflow counters.
         self.b_q = fx.quant_coeffs(fb_get('ba')[0], self.q_b)
 
-        self.L = len(self.b_q)  # filter length = number of taps
+        self.fil_len = len(self.b_q)  # filter length = number of taps
 
         self.reset() # reset overflow counters (except coeffs) and registers
 
         # Initialize filter memory with passed values zi and fill up with zeros
         # or truncate to filter length L
         if zi is not None:
-            if len(zi) == self.L - 1:
+            if len(zi) == self.fil_len - 1:
                 self.zi = zi
-            elif len(zi) < self.L - 1:
-                self.zi = np.concatenate((zi, np.zeros(self.L - 1 - len(zi))))
+            elif len(zi) < self.fil_len - 1:
+                self.zi = np.concatenate((zi, np.zeros(self.fil_len - 1 - len(zi))))
             else:
-                self.zi = zi[:self.L - 1]
+                self.zi = zi[:self.fil_len - 1]
 
     # ---------------------------------------------------------
     def reset(self) -> None:
@@ -118,7 +118,7 @@ class FIRDFPyfixp():
         self.q_mul.reset_n()
         self.quant_acc.reset_n()
         self.q_o.reset_n()
-        self.zi = np.zeros(self.L - 1)
+        self.zi = np.zeros(self.fil_len - 1)
 
     # ---------------------------------------------------------
     def fxfilter(self, x: np.ndarray = None, zi: np.ndarray = None) -> np.ndarray:
@@ -145,13 +145,13 @@ class FIRDFPyfixp():
             The quantized input value(s) as an ndarray of np.float64
             and the same shape as `x` resp. `b` (impulse response).
         """
-        if zi is not None:
-            if len(zi) == self.L - 1:   # use zi as it is
+        if zi:
+            if len(zi) == self.fil_len - 1:   # use zi as it is
                 self.zi = zi
-            elif len(zi) < self.L - 1:  # append zeros
-                self.zi = np.concatenate((zi, np.zeros(self.L - 1 - len(zi))))
+            elif len(zi) < self.fil_len - 1:  # append zeros
+                self.zi = np.concatenate((zi, np.zeros(self.fil_len - 1 - len(zi))))
             else:                       # truncate zi
-                self.zi = zi[:self.L - 1]
+                self.zi = zi[:self.fil_len - 1]
                 logger.warning("len(zi) > len(b) - 1, zi was truncated")
 
         # initialize quantized partial products and output arrays
@@ -169,13 +169,13 @@ class FIRDFPyfixp():
 
         for k in range(len(x)):
             # partial products xb_q at time k, quantized with q_mul:
-            xb_q = self.q_mul.fixp(self.zi[k:k + self.L] * self.b_q,
+            xb_q = self.q_mul.fixp(self.zi[k:k + self.fil_len] * self.b_q,
                                    in_frmt=fb_get('qfrmt'), out_frmt=fb_get('qfrmt'))
             # accumulate x_bq to get accu[k]
             y_q[k] = self.quant_acc.fixp(np.sum(xb_q), in_frmt=fb_get('qfrmt'),
                                      out_frmt=fb_get('qfrmt'))
 
-        self.zi = self.zi[-(self.L-1):]  # store last L-1 inputs (i.e. the L-1 registers)
+        self.zi = self.zi[-(self.fil_len-1):]  # store last L-1 inputs (i.e. the L-1 registers)
 
         # Overflows in q_mul are added to overflows in quant_acc, then q_mul is reset
         if self.quant_acc.q_dict['n_over'] > 0 or self.q_mul.q_dict['n_over'] > 0:

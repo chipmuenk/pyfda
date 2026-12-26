@@ -80,8 +80,8 @@ class FIRDFAmaranthMod(Elaboratable):
         # update the quantizers from the dictionary
         self.b_q = p['ba']
         # logger.warning(f"b_q = {self.b_q}")
-        self.L = len(self.b_q)  # filter length = number of coefficients / taps
-        delta_w = int(np.ceil(np.log2(self.L)))  # word growth
+        self.fil_len = len(self.b_q)  # filter length = number of coefficients / taps
+        delta_w = int(np.ceil(np.log2(self.fil_len)))  # word growth
 
         # Accumulator settings
         # self.quant_acc = fx.Fixed(p['q_acc'])  # accumulator
@@ -104,12 +104,12 @@ class FIRDFAmaranthMod(Elaboratable):
         # or truncate to filter length
         ######  NOT IMPLEMENTED YET - Amaranth remembers state variables between sims?
         if zi is not None:
-            if len(zi) == self.L - 1:
+            if len(zi) == self.fil_len - 1:
                 self.zi = zi
-            elif len(zi) < self.L - 1:
-                self.zi = np.concatenate((zi, np.zeros(self.L - 1 - len(zi))))
+            elif len(zi) < self.fil_len - 1:
+                self.zi = np.concatenate((zi, np.zeros(self.fil_len - 1 - len(zi))))
             else:
-                self.zi = zi[:self.L - 1]
+                self.zi = zi[:self.fil_len - 1]
 
         # ------------- Define I/Os for amaranth module ---------------------------
         self.WI = p['q_i']['wi'] + p['q_i']['wf'] + 1  # total input word length
@@ -128,7 +128,7 @@ class FIRDFAmaranthMod(Elaboratable):
         self.q_mul.reset_n()
         # self.quant_acc.reset_n()
         # self.q_o.reset_n()
-        self.zi = np.zeros(self.L - 1)
+        self.zi = np.zeros(self.fil_len - 1)
 
     # ---------------------------------------------------------
     def elaborate(self, platform) -> Module:
