@@ -459,7 +459,7 @@ class Fixed():
 
     def __init__(self, q_dict: dict):
         """
-        Construct `Fixed` object with dict `q_dict`
+        Construct `Fixed` object with quantization dict `q_dict`
         """
         # read valid keys and default values for quantization dict from filterbroker
         # e.g. {'wi': 0, 'wf': 15, 'w_a_m': 'm', 'quant': 'round', 'ovfl': 'sat', 'n_over': 0}

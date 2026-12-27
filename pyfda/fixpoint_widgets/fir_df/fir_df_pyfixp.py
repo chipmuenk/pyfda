@@ -27,7 +27,7 @@ class FIRDFPyfixp():
 
     Usage:
     ------
-    filt = FIR_DF(p) # Instantiate fixpoint filter object with parameter dict
+    filt = FIRDFPyfixp(p) # Instantiate fixpoint filter object with parameter dict
 
     Parameters
     ----------
@@ -73,7 +73,7 @@ class FIRDFPyfixp():
             return
 
         # create various quantizers and initialize / reset them
-        self.q_c_b = fx.Fixed(p['q_c_b'])  # transversal coeffs
+        self.q_c_b = fx.Fixed(p['q_c_b'])  # transversal coeffs (b)
         self.q_mul = fx.Fixed(p['q_acc'].copy())  # partial products
         self.quant_acc = fx.Fixed(p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(p['q_o'])  # output
@@ -90,7 +90,7 @@ class FIRDFPyfixp():
         # This also resets the overflow counters.
         self.b_q = fx.quant_coeffs(fb_get('ba')[0], self.q_c_b)
 
-        self.fil_len = len(self.b_q)  # filter length = number of taps
+        self.fil_len = len(self.b_q)  # filter length = number of taps (coefficients)
 
         self.reset() # reset overflow counters (except coeffs) and registers
 
