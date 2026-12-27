@@ -50,10 +50,10 @@ class FIRDFAmaranthMod(Elaboratable):
            optional, 'quant' and 'sat' are both set to 'none' if there is none
     """
     def __init__(self, p):
-        self.init(p)
+        self.fil_init(p)
 
     # ---------------------------------------------------------
-    def init(self, p: dict, zi: np.ndarray = None) -> None:
+    def fil_init(self, p: dict, zi: np.ndarray = None) -> None:
         """
         Initialize filter with parameter dict `p` by initialising all registers
         and quantizers.

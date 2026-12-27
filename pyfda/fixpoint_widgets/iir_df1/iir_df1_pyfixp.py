@@ -54,11 +54,11 @@ class IIRDF1Pyfixp():
         self.quant_acc = fx.Fixed(self.p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(self.p['q_o'])  # output
 
-        self.init(p)
+        self.fil_init(p)
         logger.info("Instantiated fx filter")
 
     # ---------------------------------------------------------
-    def init(self, p, zi_b: np.ndarray = None, zi_a: np.ndarray = None) -> None:
+    def fil_init(self, p, zi_b: np.ndarray = None, zi_a: np.ndarray = None) -> None:
         """
         Initialize filter with parameter dict `p` by initialising all registers
         and quantizers.
@@ -288,7 +288,6 @@ if __name__ == '__main__':
     # Run widget standalone with
     # `python -m pyfda.fixpoint_widgets.iir_df1.iir_df1_pyfixp`
     fb_set('ba', np.array([[1.1, 2.2, 3.3, 2, 1], [1, 0, 0, 0, 0.81]]))
-    print(fb_get('ba'))
     p = {'q_c_b': {'wi': 0, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
         'QCA': {'wi': 1, 'wf': 5, 'w_a_m': 'a',

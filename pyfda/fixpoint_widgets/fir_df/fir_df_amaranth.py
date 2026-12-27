@@ -64,12 +64,12 @@ class FIRDFAmaranth():
         # self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
         # self.quant_acc = fx.Fixed(self.p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(self.p['q_o'])  # output
-        self.init(p)
+        self.fil_init(p)
         logger.info("Instantiated fx filter '%s'", self.__class__.__name__)
 
 
     # ---------------------------------------------------------
-    def init(self, p: dict, zi: np.ndarray = None) -> None:
+    def fil_init(self, p: dict, zi: np.ndarray = None) -> None:
         """
         Initialize filter with parameter dict `p` by initialising all registers
         and quantizers.

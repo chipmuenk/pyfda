@@ -28,7 +28,7 @@ class FilterCoeffsTest(unittest.TestCase):
             self.form.close()
         fb.fil_copy(src='ref', dest='0')
 
-    def init(self):
+    def init_ui(self):
         '''Create the GUI'''
         self.form = InputCoeffs()
         self.form.show()
@@ -67,7 +67,7 @@ class FilterCoeffsTest(unittest.TestCase):
 # ==============================================================================
     def test_defaults(self):
         """Test GUI setting in its default state"""
-        self.init()
+        self.init_ui()
         self.assertEqual(self.ui.spn_digits.value(), 4)
         self.assertEqual(qget_cmb_box(self.ui.cmb_filter_type, data=False), "IIR")
 
@@ -83,7 +83,7 @@ class FilterCoeffsTest(unittest.TestCase):
 # ------------------------------------------------------------------------------
     def test_cmb_filter_type(self):
         """Test setting <Filter Type> ComboBox and the effect on the table shape"""
-        self.init()
+        self.init_ui()
         self.set_cmb_box(self.ui.cmb_filter_type, 'IIR')
         self.assertEqual(qget_cmb_box(self.ui.cmb_filter_type, data=False), "IIR")
         self.ui.cmb_filter_type.currentIndexChanged.emit(1)
@@ -109,7 +109,7 @@ class FilterCoeffsTest(unittest.TestCase):
 # ==============================================================================
     def test_fixpoint_defaults(self):
         """Test fixpoint setting in its default state"""
-        self.init()
+        self.init_ui()
         self.set_cmb_box(self.ui.cmb_qfrmt, 'Fractional')
         self.set_cmb_box(self.ui.cmb_fx_base, 'Dec')
         self.assertEqual(self.ui.spn_digits.value(), 4)
@@ -130,7 +130,7 @@ class FilterCoeffsTest(unittest.TestCase):
 # ------------------------------------------------------------------------------
     def test_but_clear(self):
         """Test <Clear Table> Button"""
-        self.init()
+        self.init_ui()
         self.set_cmb_box(self.ui.cmb_filter_type, 'IIR')
 
         item_10 = self.form.tbl_coeff.item(1, 0)  # row, col
@@ -151,7 +151,7 @@ class FilterCoeffsTest(unittest.TestCase):
             https://www.francescmm.com/testing-qtablewidget-with-qtest/
             https://vicrucann.github.io/tutorials/qttest-signals-qtreewidget/
         """
-        self.init()
+        self.init_ui()
         self.initialize_form()
         self.assertEqual(self.form.tbl_coeff.isVisible(), True)
         self.assertEqual(self.form.tbl_coeff.isEnabled(), True)

@@ -787,7 +787,7 @@ class InputFixpointSpecs(QWidget):
         """
         try:
             # initialize fixpoint filter instance with fixpoint quantizer dict
-            self.fx_filt_ui.fx_filt.init(fb_get('fxq'))
+            self.fx_filt_ui.fx_filt.fil_init(fb_get('fxq'))
 
             return 0
         except (ValueError, AttributeError) as e:

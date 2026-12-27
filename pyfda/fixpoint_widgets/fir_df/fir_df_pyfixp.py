@@ -42,11 +42,11 @@ class FIRDFPyfixp():
         - 'q_o' : dict with quantizer settings for the output
     """
     def __init__(self, p):
-        self.init(p)
+        self.fil_init(p)
         logger.info("Instantiated fx filter")
 
     # ---------------------------------------------------------
-    def init(self, p: dict, zi: np.ndarray = None) -> None:
+    def fil_init(self, p: dict, zi: np.ndarray = None) -> None:
         """
         Initialize filter with parameter dict `p` by initialising all registers
         and quantizers.
@@ -80,7 +80,6 @@ class FIRDFPyfixp():
 
         # Quantize coefficients and store them in local attributes
         # This also resets the overflow counters.
-        print(fb_get('ba'))
         self.b_q = fx.quant_coeffs(fb_get('ba')[0], self.q_c_b)
 
         self.fil_len = len(self.b_q)  # filter length = number of taps (coefficients)
@@ -170,7 +169,8 @@ class FIRDFPyfixp():
             logger.warning("Overflows: N_Acc = %d, N_Mul = %d",
                            self.quant_acc.q_dict['n_over'], self.q_mul.q_dict['n_over'])
 
-        self.quant_acc.q_dict['n_over'] = self.quant_acc.q_dict['n_over'] + self.q_mul.q_dict['n_over']
+        self.quant_acc.q_dict['n_over']\
+             = self.quant_acc.q_dict['n_over'] + self.q_mul.q_dict['n_over']
         self.q_mul.reset_n()
 
         return self.q_o.requant(y_q[:len(x)], self.quant_acc), self.zi
@@ -182,7 +182,6 @@ if __name__ == '__main__':
     # `python -m pyfda.fixpoint_widgets.fir_df.fir_df_pyfixp`
 
     fb_set('ba', np.array([[1.1, 2.2, 3.3, 2, 1], [0, 0, 0, 0, 0]]))  # example coefficients
-    print(fb_get('ba'))
 
     p = {'q_c_b': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
