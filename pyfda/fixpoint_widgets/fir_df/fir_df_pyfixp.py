@@ -78,13 +78,6 @@ class FIRDFPyfixp():
         self.quant_acc = fx.Fixed(p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(p['q_o'])  # output
 
-        q_mul = p['q_acc'].copy()
-
-        # update the quantizers
-        self.q_c_b.set_qdict(self.p['q_c_b'])  # transversal coeffs.s
-        self.q_mul.set_qdict(q_mul)  # partial products
-        self.quant_acc.set_qdict(p['q_acc'])  # accumulator
-        self.q_o.set_qdict(p['q_o'])  # output
 
         # Quantize coefficients and store them in local attributes
         # This also resets the overflow counters.
