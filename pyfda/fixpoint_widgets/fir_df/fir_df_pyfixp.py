@@ -78,9 +78,9 @@ class FIRDFPyfixp():
         self.quant_acc = fx.Fixed(p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(p['q_o'])  # output
 
-
         # Quantize coefficients and store them in local attributes
         # This also resets the overflow counters.
+        print(fb_get('ba'))
         self.b_q = fx.quant_coeffs(fb_get('ba')[0], self.q_c_b)
 
         self.fil_len = len(self.b_q)  # filter length = number of taps (coefficients)
@@ -181,7 +181,9 @@ if __name__ == '__main__':
     # Run widget standalone with
     # `python -m pyfda.fixpoint_widgets.fir_df.fir_df_pyfixp`
 
-    fb_set('ba', np.array([1.1, 2.2, 3.3, 2, 1], []))  # example coefficients
+    fb_set('ba', np.array([[1.1, 2.2, 3.3, 2, 1], [0, 0, 0, 0, 0]]))  # example coefficients
+    print(fb_get('ba'))
+
     p = {'q_c_b': {'wi': 2, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
          'q_acc': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
