@@ -73,7 +73,7 @@ class FIRDFPyfixp():
             return
 
         # create various quantizers and initialize / reset them
-        self.q_b = fx.Fixed(p['q_c_b'])  # transversal coeffs
+        self.q_c_b = fx.Fixed(p['q_c_b'])  # transversal coeffs
         self.q_mul = fx.Fixed(p['q_acc'].copy())  # partial products
         self.quant_acc = fx.Fixed(p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(p['q_o'])  # output
@@ -81,14 +81,14 @@ class FIRDFPyfixp():
         q_mul = p['q_acc'].copy()
 
         # update the quantizers
-        self.q_b.set_qdict(p['q_c_b'])  # transversal coeffs.s
+        self.q_c_b.set_qdict(self.p['q_c_b'])  # transversal coeffs.s
         self.q_mul.set_qdict(q_mul)  # partial products
         self.quant_acc.set_qdict(p['q_acc'])  # accumulator
         self.q_o.set_qdict(p['q_o'])  # output
 
         # Quantize coefficients and store them in local attributes
         # This also resets the overflow counters.
-        self.b_q = fx.quant_coeffs(fb_get('ba')[0], self.q_b)
+        self.b_q = fx.quant_coeffs(fb_get('ba')[0], self.q_c_b)
 
         self.fil_len = len(self.b_q)  # filter length = number of taps
 
@@ -138,7 +138,7 @@ class FIRDFPyfixp():
         -------
         yq : ndarray
             The quantized input value(s) as an ndarray of np.float64
-            and the same shape as `x` resp. `q_c_b` (impulse response).
+            and the same shape as `x` resp. `b` (impulse response).
         """
         if zi:
             if len(zi) == self.fil_len - 1:   # use zi as it is

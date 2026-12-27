@@ -181,8 +181,8 @@ if __name__ == '__main__':
          'q_o': {'wi': 6, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'}
          }
 
-    q_b = fx.Fixed(p['q_c_b'])  # quantizer for transversal coeffs
-    b_q = fx.quant_coeffs([1, 2, 3, 2, 1], q_b, out_frmt="qint")
+    q_c_b = fx.Fixed(p['q_c_b'])  # quantizer for transversal coeffs
+    b_q = fx.quant_coeffs([1, 2, 3, 2, 1], q_c_b, out_frmt="qint")
     p.update({'ba': b_q})
 
     q_i = fx.Fixed(p['q_i'])
