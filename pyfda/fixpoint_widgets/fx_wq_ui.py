@@ -540,7 +540,7 @@ class FxWqUI(QWidget):
             self.lbl_msb.setVisible(False)
             self.lbl_lsb.setVisible(False)
         elif self.msb_lsb_vis == 'max':
-            # Show MAX and LSB data
+            # Show max_val and LSB data
             self.lbl_msb.setVisible(True)
             self.lbl_lsb.setVisible(True)
             self.lbl_msb.setText(

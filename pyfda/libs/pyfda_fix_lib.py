@@ -424,11 +424,11 @@ class Fixed():
     msb : float
         value of most significant bit (MSB),  `self.msb = 2 ** (q_dict['wi'] - 1)`
 
-    MIN : float
-        most negative representable value, `self.MIN = -2 * self.msb`
+    min_val : float
+        most negative representable value, `self.min_val = -2 * self.msb`
 
-    MAX : float
-        largest representable value, `self.MAX = 2 * self.msb - self.lsb`
+    max_val : float
+        largest representable value, `self.max_val = 2 * self.msb - self.lsb`
 
     n_data : integer
         total number of simulation data points
@@ -471,14 +471,14 @@ class Fixed():
         """
         Construct `Fixed` object with quantization dict `q_dict`
         """
-        # read valid keys and default values for quantization dict from filterbroker
+        # read valid keys and default values for quantization dict from 'q_acc' key in filterbroker
         # e.g. {'wi': 0, 'wf': 15, 'w_a_m': 'm', 'quant': 'round', 'ovfl': 'sat', 'n_over': 0}
         self.q_dict_default = fb_get('fxq', 'q_acc')
         # these attributes are calculated and should be regarded as read-only
         self.lsb = 2. ** -self.q_dict_default['wf']
         self.msb = 2. ** (self.q_dict_default['wi'] - 1)
-        self.MAX = 2 * self.msb - self.lsb
-        self.MIN = -2 * self.msb
+        self.max_val = 2 * self.msb - self.lsb
+        self.min_val = -2 * self.msb
 
         self.n_data = 0
 
@@ -526,7 +526,7 @@ class Fixed():
         Update the instance fx quantization dict `self.q_dict` from passed dict `d`:
 
         * Sanitize `WI` and `WF`
-        * Calculate attributes `msb`, `lsb`, `MIN` and `MAX`
+        * Calculate attributes `msb`, `lsb`, `min_val` and `max_val`
         * Calculate number of places needed for printing from `qfrmt`,`fx_base` and `W`
           and store it as attribute `self.places`
 
@@ -543,7 +543,7 @@ class Fixed():
         self.q_dict['wi'] = int(self.q_dict['wi'])
         self.q_dict['wf'] = abs(int(self.q_dict['wf']))
 
-        # total word length W = WI + WF + 1 (sign bit)
+        # total word length W = wi + wf + 1 (sign bit)
         W = self.q_dict['wi'] + self.q_dict['wf'] + 1
 
         # Calculate min., max., lsb and msb from word lengths
@@ -556,8 +556,8 @@ class Fixed():
         else:
             logger.error('Non-fixpoint format "%s"!', fb_get('qfrmt'))
 
-        self.MAX =  2. * self.msb - self.lsb
-        self.MIN = -2. * self.msb
+        self.max_val =  2. * self.msb - self.lsb
+        self.min_val = -2. * self.msb
 
         # Calculate required number of places for different bases from total
         # number of bits:
@@ -792,20 +792,20 @@ class Fixed():
         # ========================================================================
         # (3) : OVERFLOW / SATURATION
         #       Handle Overflow / saturation w.r.t. to the msb = 2 ** (W - 2),
-        #       returning a result in the range MIN = -2*msb ... + 2*msb-lsb = MAX
+        #       returning a result in the range min_val = -2*msb ... + 2*msb-lsb = max_val
         # ========================================================================
         lsb = 1
         msb = 1 << (self.q_dict['wi'] + self.q_dict['wf'] - 1)  # 2 ** (W - 2)
-        MAX = 2 * msb - lsb  # 2 ** (W - 1) - 1
-        MIN = - 2 * msb
+        max_val = 2 * msb - lsb  # 2 ** (W - 1) - 1
+        min_val = - 2 * msb
 
         if self.q_dict['ovfl'] == 'none':
             # set overflow counter to zero
             self.n_over = 0
         else:
             # Bool. vectors with '1' for every neg./pos overflow:
-            over_neg = yq < MIN
-            over_pos = yq > MAX
+            over_neg = yq < min_val
+            over_pos = yq > max_val
             # create flag / array of flags for pos. / neg. overflows
             self.ovr_flag = over_pos.astype(int) - over_neg.astype(int)
             # No. of overflows occured since last reset:
@@ -813,8 +813,8 @@ class Fixed():
 
             # Replace overflows with Min/Max-Values (saturation):
             if self.q_dict['ovfl'] == 'sat':
-                yq = np.where(over_pos, MAX, yq)  # (cond, true, false)
-                yq = np.where(over_neg, MIN, yq)
+                yq = np.where(over_pos, max_val, yq)  # (cond, true, false)
+                yq = np.where(over_neg, min_val, yq)
             # Replace overflows by two's complement wraparound (wrap)
             elif self.q_dict['ovfl'] == 'wrap':
                 yq = np.where(
