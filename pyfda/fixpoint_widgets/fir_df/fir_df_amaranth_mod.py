@@ -90,7 +90,7 @@ class FIRDFAmaranthMod(Elaboratable):
         # Partial products: use accumulator settings and update word length
         # to sum of coefficient and input word lengths
         self.q_mul = fx.Fixed(p['q_acc'].copy())  # partial products
-        self.q_mul.set_qdict({'wi': self.p['q_i']['wi'] + self.p['q_c_b']['wi'] + delta_w,
+        self.q_mul.update_qdict({'wi': self.p['q_i']['wi'] + self.p['q_c_b']['wi'] + delta_w,
              'wf': self.p['q_i']['wf'] + self.p['q_c_b']['wf']})
         self.w_mul = self.q_mul.q_dict['wi'] + self.q_mul.q_dict['wf'] + 1
         # self.w_mul = 1 + delta_w + self.p['q_i']['wi'] + self.p['q_c_b']['wi']\

@@ -81,6 +81,8 @@ class IIRDF1Pyfixp():
         if not get_fx():
             return
 
+        self.p = p
+
         # create various quantizers and initialize / reset them
         self.q_c_a = fx.Fixed(self.p['q_c_a'])  # recursive coeffs
         self.q_c_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs.
@@ -90,27 +92,25 @@ class IIRDF1Pyfixp():
         self.q_acc = fx.Fixed(self.p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(self.p['q_o'])  # output
 
-        self.p = p  # update parameter dictionary with coefficients etc.
-
         # update the quantizers
-        self.q_c_a.set_qdict(self.p['q_c_a'])  # recursive coeffs (a) quantizer
-        self.q_c_b.set_qdict(self.p['q_c_b'])  # transversal b coeffs (b) quantizer
-        self.q_acc.set_qdict(self.p['q_acc'])  # accumulator quantizer
-        self.q_o.set_qdict(self.p['q_o'])  # output quantizer
+        self.q_c_a.update_qdict(p['q_c_a'])  # recursive coeffs (a) quantizer
+        self.q_c_b.update_qdict(p['q_c_b'])  # transversal b coeffs (b) quantizer
+        self.q_acc.update_qdict(p['q_acc'])  # accumulator quantizer
+        self.q_o.update_qdict(p['q_o'])  # output quantizer
 
         # Quantizer dict for partial products yq * aq
-        dw_a = int(np.ceil(np.log2(len(self.p['q_c_a']))))  # word growth
+        dw_a = int(np.ceil(np.log2(len(p['q_c_a']))))  # word growth
         # word format for sum of partial products a_i * y_i
-        self.q_mul_a.set_qdict(
-            {'wi': self.p['q_o']['wi'] + self.p['q_c_a']['wi'] + dw_a,
-             'wf': self.p['q_o']['wf'] + self.p['q_c_a']['wf']})
+        self.q_mul_a.update_qdict(
+            {'wi': p['q_o']['wi'] + p['q_c_a']['wi'] + dw_a,
+             'wf': p['q_o']['wf'] + p['q_c_a']['wf']})
 
         # Quantizer dict for partial products xq * bq
-        dw_b = int(np.ceil(np.log2(len(self.p['q_c_b']))))  # word growth
+        dw_b = int(np.ceil(np.log2(len(p['q_c_b']))))  # word growth
         # word format for sum of partial products b_i * x_i
-        self.q_mul_b.set_qdict(
-            {'wi': self.p['q_i']['wi'] + self.p['q_c_b']['wi'] + dw_b,
-             'wf': self.p['q_i']['wf'] + self.p['q_c_b']['wf']})
+        self.q_mul_b.update_qdict(
+            {'wi': p['q_i']['wi'] + p['q_c_b']['wi'] + dw_b,
+             'wf': p['q_i']['wf'] + p['q_c_b']['wf']})
 
         # Quantize coefficients and store them in local attributes
         # This also resets the overflow counters.

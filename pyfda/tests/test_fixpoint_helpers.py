@@ -84,7 +84,7 @@ class TestSequenceFunctions(unittest.TestCase):
         """
         fb_set({'qfrmt': 'qfrac', 'fx_base': 'hex'})
         q_obj = {'wi':7, 'wf':3, 'ovfl':'none', 'quant':'fix'}
-        self.my_q.set_qdict(q_obj)
+        self.my_q.update_qdict(q_obj)
 
     #==========================================================================
     # Test requant routine, this needs a migen class (DUT)
@@ -120,7 +120,7 @@ class TestSequenceFunctions(unittest.TestCase):
         targ_out = np.array([0,1,15,-64,-1,-1,-64,0])
 
         q_out_pyfda = q_out.copy()
-        self.my_q.set_qdict(q_out_pyfda)
+        self.my_q.update_qdict(q_out_pyfda)
 
         self.dut = DUT(q_in, q_out) # pass quantization dicts
         response = self.run_sim(self.stim)
@@ -141,7 +141,7 @@ class TestSequenceFunctions(unittest.TestCase):
 
         q_out_pyfda = q_out.copy()
         q_out_pyfda.update({'wi':6, 'wf':0}) # use integer representation
-        self.my_q.set_qdict(q_out_pyfda)
+        self.my_q.update_qdict(q_out_pyfda)
 
         self.dut = DUT(q_in, q_out)
         response = self.run_sim(self.stim)

@@ -53,10 +53,10 @@ class TestSequenceFunctions(unittest.TestCase):
         """
         fb_set({'qfrmt':'qfrac', 'fx_base':'hex'})  # set to fractional hex format
         q_dict = {'wi':7, 'wf':3, 'ovfl':'none', 'quant':'fix'}
-        self.my_q.set_qdict(q_dict)
+        self.my_q.update_qdict(q_dict)
         # self.assertEqual(q_dict, self.my_q.q_obj)
 
-        self.my_q.set_qdict({'wi': 12})
+        self.my_q.update_qdict({'wi': 12})
         self.assertEqual(12, self.my_q.q_dict['wi'])
         self.assertEqual('hex', fb_get('fx_base'))
 
@@ -69,7 +69,7 @@ class TestSequenceFunctions(unittest.TestCase):
         fb_set('qfrmt', 'qfrac')
         fb_set('fx_base', 'dec')  # set to fractional dec format
         q_dict = {'wi':0, 'wf':3, 'ovfl':'none', 'quant':'none'}
-        self.my_q.set_qdict(q_dict)
+        self.my_q.update_qdict(q_dict)
         # test handling of invalid inputs - scalar inputs
         yq_list = list(map(self.my_q.fixp, self.y_list_invalid))
         yq_list_goal = [0, 0, 123.0, 1.23, 0, 3.21 + 1.23j, 3.21 + 1.23j]
@@ -88,13 +88,13 @@ class TestSequenceFunctions(unittest.TestCase):
         # test scaling with QI and qint
         fb_set('qfrmt', 'qint')  # set to integer format
         q_dict = {'wi': 1}
-        self.my_q.set_qdict(q_dict)
+        self.my_q.update_qdict(q_dict)
         yq_list = list(self.my_q.fixp(self.y_list))
         self.assertEqual(yq_list, yq_list_goal)
 
         # return fixpoint numbers as float (rounding)
         q_dict = {'quant':'round'}
-        self.my_q.set_qdict(q_dict)
+        self.my_q.update_qdict(q_dict)
         yq_list = list(self.my_q.fixp(self.y_list))
         yq_list_goal = [-1.125, -1.0, -0.5, 0, 0.5, 0.875, 1.0, 1.0, 1.125]
         self.assertEqual(yq_list, yq_list_goal)
@@ -102,7 +102,7 @@ class TestSequenceFunctions(unittest.TestCase):
         # return fixpoint numbers as integer (rounding), overflow 'none'
         fb_set('qfrmt', 'qint')  # set to integer format
         q_dict = {'wi':3, 'wf':3, 'ovfl':'none', 'quant':'round'}
-        self.my_q.set_qdict(q_dict)
+        self.my_q.update_qdict(q_dict)
         yq_list = list(self.my_q.fixp(self.y_list))
         yq_list_goal = [-9, -8, -4, 0, 4, 7, 8, 8, 9]
         self.assertEqual(yq_list, yq_list_goal)
@@ -115,7 +115,7 @@ class TestSequenceFunctions(unittest.TestCase):
         # wrap around behaviour with 'fix' quantization; fractional representation
         fb_set({'qfrmt': 'qfrac', 'fx_base': 'dec'})  # set to fractional dec. format
         q_dict = {'wi':0, 'wf':2, 'ovfl':'wrap', 'quant':'fix'}
-        self.my_q.set_qdict(q_dict)
+        self.my_q.update_qdict(q_dict)
         yq_list = list(self.my_q.fixp(self.y_list))
         yq_list_goal = [-1.0, -1.0, -0.5, 0.0, 0.5, 0.75, 0.75, -1.0, -1.0]
         self.assertEqual(yq_list, yq_list_goal)

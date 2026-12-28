@@ -432,7 +432,7 @@ class FxWqUI(QWidget):
             logger.error("Unknown option '%s' for cmb_w combobox!", w_a_m)
 
         # update quantizer dict and derived quantities like W and reset counters
-        self.Q.set_qdict(
+        self.Q.update_qdict(
             {'ovfl': ovfl, 'quant': quant, 'wi': WI, 'wf': WF, 'w_a_m': w_a_m})
         # update global filter dict
         self.q_dict.update(self.Q.q_dict)
@@ -494,7 +494,7 @@ class FxWqUI(QWidget):
             q_dict['wf'], self.Q.q_dict['wf'], return_type="int", sign='poszero')
         self.led_wf.setText(str(WF))
 
-        self.Q.set_qdict(q_dict)  # update quantization object and derived parameters
+        self.Q.update_qdict(q_dict)  # update quantization object and derived parameters
 
         self._update_wi_wf()  # set WI / WF widgets visibility depending on 'w_a_m'
 

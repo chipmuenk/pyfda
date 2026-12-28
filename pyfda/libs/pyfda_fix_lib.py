@@ -351,7 +351,7 @@ class Fixed():
     >>> q_dict = {'wi':1, 'wf':14, 'ovfl':'sat', 'quant':'round'}
     >>> my_q = Fixed(q_dict)  # instantiate fixpoint quantizer
     >>> WI = my_q.q_dict['wi']  # access quantizer parameters
-    >>> my_q.set_qdict({'wf': 13, 'wi': 2})  # update quantizer parameters
+    >>> my_q.update_qdict({'wf': 13, 'wi': 2})  # update quantizer parameters
 
 
     Parameters
@@ -485,7 +485,7 @@ class Fixed():
         # self.WI = self.q_dict['wi']
         # self.WF = self.q_dict['wf']
 
-        self.set_qdict({})  # trigger calculation of parameters
+        self.update_qdict({})  # trigger calculation of parameters
         self.reset_n()       # initialize overflow-counter
 
         # arguments for regex replacement with illegal characters
@@ -520,7 +520,7 @@ class Fixed():
         return self.q_dict.copy.deepcopy()
 
     # ------------------------------------------------------------------------------
-    def set_qdict(self, d: dict) -> None:
+    def update_qdict(self, d: dict) -> None:
         """
         Update the instance fx quantization dict `self.q_dict` from passed dict `d`:
 
@@ -1470,7 +1470,7 @@ if __name__ == '__main__':
 
     print("\nTesting frmt2float()\n====================")
     q_dict = {'wi': 3}  # extend range
-    my_q.set_qdict(q_dict)
+    my_q.update_qdict(q_dict)
     dec_list = [-9, -8, -7, -4.0, -3.578, 0, 0.5, 4, 7, 8]
     for dec in dec_list:
         print(f"y={dec}\t->\ty_fix={my_q.frmt2float(dec)}")
