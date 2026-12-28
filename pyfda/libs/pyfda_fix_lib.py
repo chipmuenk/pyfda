@@ -45,6 +45,13 @@ FRMT_REGEX = {
     'hex': r'[^0-9A-Fa-f|.|,|\-]',
     'csd': r'[^0|\+|\-|.|,]'
             }
+FRMT_REGEX_COMPILED = {
+    'dec': re.compile(r'[^0-9Ee|.|,|\-]'),
+    'bin': re.compile(r'[^0|1|.|,|\-]'),
+    'oct': re.compile(r'[^0-7|.|,|\-]'),
+    'hex': re.compile(r'[^0-9A-Fa-f|.|,|\-]'),
+    'csd': re.compile(r'[^0|\+|\-|.|,]')
+            }
 
 
 def bin2hex(bin_str: str, WI=0) -> str:
@@ -1038,6 +1045,13 @@ class Fixed():
         # -----------------------------------------------------
         def split_complex_str(y: str) -> tuple[str, str]:
             """
+            Include 'j' and '+' in the regex for allowed characters and 
+            remove illegal characters from string `y`.
+
+            Split cleaned string `y` into two parts at the + or - sign, separating
+            real and imaginary part. The sign at the beginning of the string
+            is ignored. Real and imaginary part are returned as a tuple.
+
             Parameters
             ----------
             y: str
@@ -1049,9 +1063,6 @@ class Fixed():
             --------
             tuple of str: (y_re, y_im)
 
-            Split string `y` into two parts at the + or - sign, separating
-            real and imaginary part. The sign at the beginning of the string
-            is ignored. Real and imaginary part are returned as a tuple.
             """
             # only keep allowed characters incl. 'j' and '+',
             # remove leading zero(s) and convert to lower case
@@ -1099,7 +1110,7 @@ class Fixed():
         #       - remove all leading '0' to sanitize cases like '0001' or '00.23'
         #       - replace ',' by '.' for German style numbers
         # ======================================================================
-        val_str = re.sub(FRMT_REGEX[frmt], r'', y).lstrip('0').replace(',', '.')
+        val_str = FRMT_REGEX_COMPILED[frmt].sub(r'', y).lstrip('0').replace(',', '.')
 
         # ======================================================================
         # (3) : FRACTIONAL PLACES
