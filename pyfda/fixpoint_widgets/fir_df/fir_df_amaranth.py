@@ -62,7 +62,7 @@ class FIRDFAmaranth():
         self.p = p  # parameter dictionary with coefficients etc.
         self.q_c_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs
         # self.q_mul = fx.Fixed(self.p['q_acc'].copy())  # partial products
-        # self.quant_acc = fx.Fixed(self.p['q_acc'])  # accumulator
+        # self.q_acc = fx.Fixed(self.p['q_acc'])  # accumulator
         self.q_o = fx.Fixed(self.p['q_o'])  # output
         self.fil_init(p)
         logger.info("Instantiated fx filter '%s'", self.__class__.__name__)

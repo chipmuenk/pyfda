@@ -73,10 +73,10 @@ class FIRDFPyfixp():
             return
 
         # create various quantizers and initialize / reset them
-        self.q_c_b = fx.Fixed(p['q_c_b'])  # transversal coeffs (b)
-        self.q_mul = fx.Fixed(p['q_acc'].copy())  # partial products
-        self.quant_acc = fx.Fixed(p['q_acc'])  # accumulator
-        self.q_o = fx.Fixed(p['q_o'])  # output
+        self.q_c_b = fx.Fixed(p['q_c_b'])  # transversal coeffs (b) quantizer
+        self.q_mul = fx.Fixed(p['q_acc'].copy())  # partial products quantizer
+        self.q_acc = fx.Fixed(p['q_acc'])  # accumulator quantizer
+        self.q_o = fx.Fixed(p['q_o'])  # output quantizer
 
         # Quantize coefficients and store them in local attributes
         # This also resets the overflow counters.
@@ -103,7 +103,7 @@ class FIRDFPyfixp():
         (but don't reset coefficient quantizers)
         """
         self.q_mul.reset_n()
-        self.quant_acc.reset_n()
+        self.q_acc.reset_n()
         self.q_o.reset_n()
         self.zi = np.zeros(self.fil_len - 1)
 
@@ -159,21 +159,21 @@ class FIRDFPyfixp():
             xb_q = self.q_mul.fixp(self.zi[k:k + self.fil_len] * self.b_q,
                                    in_frmt=fb_get('qfrmt'), out_frmt=fb_get('qfrmt'))
             # accumulate x_bq to get accu[k]
-            y_q[k] = self.quant_acc.fixp(np.sum(xb_q), in_frmt=fb_get('qfrmt'),
+            y_q[k] = self.q_acc.fixp(np.sum(xb_q), in_frmt=fb_get('qfrmt'),
                                      out_frmt=fb_get('qfrmt'))
 
         self.zi = self.zi[-(self.fil_len-1):]  # store last L-1 inputs (i.e. the L-1 registers)
 
-        # Overflows in q_mul are added to overflows in quant_acc, then q_mul is reset
-        if self.quant_acc.q_dict['n_over'] > 0 or self.q_mul.q_dict['n_over'] > 0:
+        # Overflows in q_mul are added to overflows in q_acc, then q_mul is reset
+        if self.q_acc.q_dict['n_over'] > 0 or self.q_mul.q_dict['n_over'] > 0:
             logger.warning("Overflows: N_Acc = %d, N_Mul = %d",
-                           self.quant_acc.q_dict['n_over'], self.q_mul.q_dict['n_over'])
+                           self.q_acc.q_dict['n_over'], self.q_mul.q_dict['n_over'])
 
-        self.quant_acc.q_dict['n_over']\
-             = self.quant_acc.q_dict['n_over'] + self.q_mul.q_dict['n_over']
+        self.q_acc.q_dict['n_over']\
+             = self.q_acc.q_dict['n_over'] + self.q_mul.q_dict['n_over']
         self.q_mul.reset_n()
 
-        return self.q_o.requant(y_q[:len(x)], self.quant_acc), self.zi
+        return self.q_o.requant(y_q[:len(x)], self.q_acc), self.zi
 
 
 # ------------------------------------------------------------------------------

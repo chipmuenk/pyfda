@@ -84,7 +84,7 @@ class FIRDFAmaranthMod(Elaboratable):
         delta_w = int(np.ceil(np.log2(self.fil_len)))  # word growth
 
         # Accumulator settings
-        # self.quant_acc = fx.Fixed(p['q_acc'])  # accumulator
+        # self.q_acc = fx.Fixed(p['q_acc'])  # accumulator
         self.w_acc = self.p['q_acc']['wi'] + self.p['q_acc']['wf'] + 1  # total accu word length
 
         # Partial products: use accumulator settings and update word length
@@ -126,7 +126,7 @@ class FIRDFAmaranthMod(Elaboratable):
         (but don't reset coefficient quantizers)
         """
         self.q_mul.reset_n()
-        # self.quant_acc.reset_n()
+        # self.q_acc.reset_n()
         # self.q_o.reset_n()
         self.zi = np.zeros(self.fil_len - 1)
 
