@@ -39,6 +39,8 @@ logger = logging.getLogger(__name__)
 #        item is selected?!
 # TODO: negative values for WI don't work correctly
 #
+# TODO: when importing coefficients, the number of rows and columns is not checked?
+#
 # TODO: Filters need to be scaled properly, see e.g.
 #       http://radio.feld.cvut.cz/matlab/toolbox/filterdesign/normalize.html
 #       http://www.ue.eti.pg.gda.pl/~wrona/lab_dsp/cw05/matlab/Help1.pdf

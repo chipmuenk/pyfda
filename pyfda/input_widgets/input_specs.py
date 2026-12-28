@@ -145,6 +145,10 @@ class InputSpecs(QWidget):
                 self.t_specs.f_specs.sort_dict_freqs()
             self.color_design_button('changed')
         elif 'filt_changed' in dict_sig:
+            # when the filter design method is changed outside of select_filter,
+            # the select_filter widget needs to be updated to reflect the new design method
+            if dict_sig['id'] != id(self.sel_fil):
+                self.sel_fil.dict2ui()
             # Changing the filter design requires updating UI because number or
             # kind of input fields changes -> reload filter parameters and _update_ui
             self._update_ui()
