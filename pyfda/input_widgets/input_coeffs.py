@@ -599,7 +599,7 @@ class InputCoeffs(QWidget):
         qset_cmb_box(self.ui.cmb_qfrmt, fb_get('qfrmt'), data=True)
         if get_fx():  # fixpoint mode, update quantizer objects and widgets
             # qset_cmb_box(self.ui.cmb_qfrmt, fb_get('qfrmt'), data=True)
-            self.ui.wdg_wq_coeffs_a.dict2ui(fb_get('fxq', 'QCA'))
+            self.ui.wdg_wq_coeffs_a.dict2ui(fb_get('fxq', 'q_c_a'))
             self.ui.wdg_wq_coeffs_b.dict2ui(fb_get('fxq', 'q_c_b'))
 
         # quantize coefficient view according to new settings and update table

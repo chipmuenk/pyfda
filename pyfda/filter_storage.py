@@ -107,7 +107,7 @@ fil_ref = {
     # Settings for quantization subwidgets
     # ---------------------------------------------------------------------------
     #  Sub-dicts for quantization of
-    #   'q_i':input, 'q_o': output, 'QCA': coeffs a, 'q_c_b': coeffs b, 'q_acc': accumulator
+    #   'q_i':input, 'q_o': output, 'q_c_a': coeffs a, 'q_c_b': coeffs b, 'q_acc': accumulator
     #    (more subwidgets can be added by fixpoint widget if needed)
     #  Keys:
     #   'n_over': number of overflows during last quantization process
@@ -125,7 +125,7 @@ fil_ref = {
             'w_a_m': 'a'
         },
         # 'a' coefficient quantization
-        'QCA': {
+        'q_c_a': {
             'n_over': 0,
             'wf': 12,
             'wi': 3,

@@ -253,7 +253,7 @@ class InputCoeffsUI(QWidget):
             msb_lsb_vis='max')
         # -------------------
         self.wdg_wq_coeffs_a = FxWqUI(
-            fb_get('fxq', 'QCA'), objectName='fx_ui_wq_coeffs_a',
+            fb_get('fxq', 'q_c_a'), objectName='fx_ui_wq_coeffs_a',
             label='<b>Coeff. Quantization <i>a<sub>I.F&nbsp;</sub></i>:</b>',
             msb_lsb_vis='max')
 

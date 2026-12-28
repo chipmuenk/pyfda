@@ -130,7 +130,7 @@ def _print_dict(keys_tuple: tuple, top_dict_str = "") -> str:
 
     Example
     -------
-    keys_tuple = ('fxq', 'QCA', 'wf') returns "_fil[0]['fxq']['QCA']['wf']"
+    keys_tuple = ('fxq', 'q_c_a', 'wf') returns "_fil[0]['fxq']['q_c_a']['wf']"
 
     """
     if not keys_tuple or not isinstance(keys_tuple, tuple):
@@ -273,9 +273,9 @@ def fb_set(*keys_tuple: tuple, backup: bool = False, new_key: bool = False,
     nested dict `fil_dict` (default: `_fil[0]`) and write the last item in `keys_tuple` to the dict.
 
     Example:
-    fb_set('fxq', 'QCA', 'wf', 12) is equivalent to `_fil[0]['fxq']['QCA']['wf'] = 12`
-    fb_set('fxq', 'QCA', {'wf': 15, 'wi': 0}) is equivalent to
-            `_fil[0]['fxq']['QCA']['wf'] = 15` and `_fil[0]['fxq']['QCA']['wi'] = 0`
+    fb_set('fxq', 'q_c_a', 'wf', 12) is equivalent to `_fil[0]['fxq']['q_c_a']['wf'] = 12`
+    fb_set('fxq', 'q_c_a', {'wf': 15, 'wi': 0}) is equivalent to
+            `_fil[0]['fxq']['q_c_a']['wf'] = 15` and `_fil[0]['fxq']['q_c_a']['wi'] = 0`
 
     Parameters
     ----------

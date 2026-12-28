@@ -35,7 +35,7 @@ class IIRDF1Pyfixp():
 
         - 'q_c_b', value: dict with quantizer settings for transversal coefficients
 
-        - 'QCA', value: dict with quantizer settings for recursive coefficients
+        - 'q_c_a', value: dict with quantizer settings for recursive coefficients
 
         - 'q_acc', value: dict with accumulator quantizer settings
 
@@ -46,7 +46,7 @@ class IIRDF1Pyfixp():
         self.p = p
 
         # create various quantizers and initialize / reset them
-        self.q_a = fx.Fixed(self.p['QCA'])  # recursive coeffs
+        self.q_a = fx.Fixed(self.p['q_c_a'])  # recursive coeffs
         self.q_c_b = fx.Fixed(self.p['q_c_b'])  # transversal coeffs.
         self.q_mul_a = fx.Fixed(self.p['q_acc'].copy())  # partial products a y
         self.q_mul_b = fx.Fixed(self.p['q_acc'].copy())  # partial products b x
@@ -94,17 +94,17 @@ class IIRDF1Pyfixp():
         self.p = p  # update parameter dictionary with coefficients etc.
 
         # update the quantizers
-        self.q_a.set_qdict(self.p['QCA'])  # recursive coeffs (a)
+        self.q_a.set_qdict(self.p['q_c_a'])  # recursive coeffs (a)
         self.q_c_b.set_qdict(self.p['q_c_b'])  # transversal b coeffs (b)
         self.quant_acc.set_qdict(self.p['q_acc'])  # accumulator
         self.q_o.set_qdict(self.p['q_o'])  # output
 
         # Quantizer dict for partial products yq * aq
-        dw_a = int(np.ceil(np.log2(len(self.p['QCA']))))  # word growth
+        dw_a = int(np.ceil(np.log2(len(self.p['q_c_a']))))  # word growth
         # word format for sum of partial products a_i * y_i
         self.q_mul_a.set_qdict(
-            {'wi': self.p['q_o']['wi'] + self.p['QCA']['wi'] + dw_a,
-             'wf': self.p['q_o']['wf'] + self.p['QCA']['wf']})
+            {'wi': self.p['q_o']['wi'] + self.p['q_c_a']['wi'] + dw_a,
+             'wf': self.p['q_o']['wf'] + self.p['q_c_a']['wf']})
 
         # Quantizer dict for partial products xq * bq
         dw_b = int(np.ceil(np.log2(len(self.p['q_c_b']))))  # word growth
@@ -290,7 +290,7 @@ if __name__ == '__main__':
     fb_set('ba', np.array([[1.1, 2.2, 3.3, 2, 1], [1, 0, 0, 0, 0.81]]))
     p = {'q_c_b': {'wi': 0, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
-        'QCA': {'wi': 1, 'wf': 5, 'w_a_m': 'a',
+        'q_c_a': {'wi': 1, 'wf': 5, 'w_a_m': 'a',
                 'ovfl': 'wrap', 'quant': 'floor', 'n_over': 0},
          'q_acc': {'wi': 4, 'wf': 3, 'ovfl': 'wrap', 'quant': 'round'},
          'q_i': {'wi': 2, 'wf': 3, 'ovfl': 'sat', 'quant': 'round'},

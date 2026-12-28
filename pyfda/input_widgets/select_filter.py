@@ -334,8 +334,6 @@ class SelectFilter(QWidget):
             self.cmb_filter_class.addItem(CFP.FILTER_CLASSES_DICT[fc]['name'], fc)
             fc_list.append(fc)
 
-        logger.warning("fc_list / old + new fc: %s\n%s + %s", fc_list, fb_get('fc'), self.fc)
-
         # Does new ft also provide the previous filter class (`self.fc`, e.g. ellip) ?
         # Has filter been instantiated?
         if self.fc in fc_list and get_fil_inst():
