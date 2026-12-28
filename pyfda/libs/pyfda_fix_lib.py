@@ -36,6 +36,16 @@ logger = logging.getLogger(__name__)
 
 __version__ = 0.6
 
+# Arguments for regex replacement with illegal characters
+# ^ means "not", | means "or" and \ escapes
+FRMT_REGEX = {
+    'dec': r'[^0-9Ee|.|,|\-]',
+    'bin': r'[^0|1|.|,|\-]',
+    'oct': r'[^0-7|.|,|\-]',
+    'hex': r'[^0-9A-Fa-f|.|,|\-]',
+    'csd': r'[^0|\+|\-|.|,]'
+            }
+
 
 def bin2hex(bin_str: str, WI=0) -> str:
     """
@@ -488,15 +498,6 @@ class Fixed():
         self.update_qdict({})  # trigger calculation of parameters
         self.reset_n()       # initialize overflow-counter
 
-        # arguments for regex replacement with illegal characters
-        # ^ means "not", | means "or" and \ escapes
-        self.FRMT_REGEX = {
-                'dec': r'[^0-9Ee|.|,|\-]',
-                'bin': r'[^0|1|.|,|\-]',
-                'oct': r'[^0-7|.|,|\-]',
-                'hex': r'[^0-9A-Fa-f|.|,|\-]',
-                'csd': r'[^0|\+|\-|.|,]'
-                        }
         # --------------------------------------------------------------------------
         # vectorize frmt2float function for arrays, swallow the `self` argument
         self.frmt2float_vec = np.vectorize(self.frmt2float_scalar, excluded='self')
@@ -1054,7 +1055,7 @@ class Fixed():
             """
             # only keep allowed characters incl. 'j' and '+',
             # remove leading zero(s) and convert to lower case
-            y = re.sub(self.FRMT_REGEX[frmt].replace(r']', r'|j\+]'),
+            y = re.sub(FRMT_REGEX[frmt].replace(r']', r'|j\+]'),
                        r'', str(y)).lstrip('0').lower()
 
             # (?!^) : any position other than start of string
@@ -1098,8 +1099,7 @@ class Fixed():
         #       - remove all leading '0' to sanitize cases like '0001' or '00.23'
         #       - replace ',' by '.' for German style numbers
         # ======================================================================
-        val_str = re.sub(
-            self.FRMT_REGEX[frmt], r'', y).lstrip('0').replace(',', '.')
+        val_str = re.sub(FRMT_REGEX[frmt], r'', y).lstrip('0').replace(',', '.')
 
         # ======================================================================
         # (3) : FRACTIONAL PLACES
